@@ -203,4 +203,13 @@ ListenerSubscription HybridCanvasController::addOnViewportChangeListener(
   }));
 }
 
+ListenerSubscription HybridCanvasController::addOnTouchDownListener(const Callback<void()>& listener) {
+  auto engine = this->engine();
+  const uint32_t token = engine->addTouchDownListener([listener] { listener.callAndForget(); });
+  std::weak_ptr<sketch::Engine> weak = engine;
+  return ListenerSubscription(Callback<void()>::make([weak, token] {
+    if (auto engine = weak.lock()) engine->removeListener(token);
+  }));
+}
+
 } // namespace margelo::nitro::nitrouisketch

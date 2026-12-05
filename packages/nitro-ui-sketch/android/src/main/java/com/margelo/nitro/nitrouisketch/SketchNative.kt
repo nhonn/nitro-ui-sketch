@@ -12,6 +12,9 @@ internal object SketchNative {
   external fun resize(ptr: Long, widthPx: Int, heightPx: Int, density: Float)
   external fun draw(ptr: Long)
 
+  /** The first pointer of a gesture went down, before it is routed. */
+  external fun touchDown(ptr: Long)
+
   /**
    * [samples] holds 6 floats per sample (x, y in dp, seconds since down, force, altitude, azimuth):
    * [count] real samples, then [predictedCount] predicted ones.

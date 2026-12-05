@@ -8,6 +8,7 @@ import {
   type DrawingPolicy,
   type Tool,
   type ToolPickerDensity,
+  type ToolPickerHandle,
   type Viewport,
 } from 'nitro-ui-sketch'
 import { Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
@@ -23,6 +24,7 @@ function describeError(error: unknown): string {
 export function App() {
   const insets = useSafeAreaInsets()
   const controller = useRef<CanvasController | null>(null)
+  const picker = useRef<ToolPickerHandle | null>(null)
   const saved = useRef<ArrayBuffer | null>(null)
   const [drawing, setDrawing] = useState(() => new Drawing())
   const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
@@ -36,6 +38,7 @@ export function App() {
 
   const onDrawingChange = useCallback((changed: Drawing) => setStrokeCount(changed.strokeCount), [])
   const onViewportChange = useCallback((viewport: Viewport) => setZoom(viewport.zoom), [])
+  const onTouchDown = useCallback(() => picker.current?.dismissOptions(), [])
 
   const exportPng = useCallback(() => {
     setStatus('Exporting...')
@@ -75,6 +78,7 @@ export function App() {
         onDrawingChange={onDrawingChange}
         onSelectionChange={setSelectedCount}
         onViewportChange={onViewportChange}
+        onTouchDown={onTouchDown}
       />
       <View layout={{ position: 'absolute', top: insets.top + 8, left: 12, right: 12, gap: 8 }}>
         <Text
@@ -104,6 +108,7 @@ export function App() {
         ) : null}
       </View>
       <ToolPicker
+        ref={picker}
         tool={tool}
         onToolChange={setTool}
         drawing={drawing}

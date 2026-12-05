@@ -3,6 +3,7 @@ import { controllerOf, SketchCanvasHost, type SketchCanvasHostProps } from './Sk
 import type { CanvasController } from './specs/CanvasController.nitro'
 import type { Drawing } from './specs/Drawing.nitro'
 import type { SketchCanvasView } from './specs/SketchCanvasView.nitro'
+import type { ToolPicker } from './tools/ToolPicker'
 import type { Viewport } from './types/Viewport'
 
 /** Props of {@linkcode SketchCanvas}. */
@@ -15,6 +16,11 @@ export interface SketchCanvasProps extends SketchCanvasHostProps {
   onSelectionChange?: (selectedStrokeCount: number) => void
   /** Called when the canvas zooms or scrolls. */
   onViewportChange?: (viewport: Viewport) => void
+  /**
+   * Called when a finger or stylus first touches the canvas, whether it then draws, pans or moves the ruler.
+   * Use it to dismiss popups such as the {@linkcode ToolPicker} options card.
+   */
+  onTouchDown?: () => void
 }
 
 function hostController(host: { current: SketchCanvasView | null }): CanvasController | undefined {
@@ -31,6 +37,7 @@ export function SketchCanvas({
   onDrawingChange,
   onSelectionChange,
   onViewportChange,
+  onTouchDown,
   ...props
 }: SketchCanvasProps): ReactElement {
   const host = useRef<SketchCanvasView | null>(null)
@@ -71,6 +78,15 @@ export function SketchCanvas({
     const subscription = controller.addOnViewportChangeListener(onViewportChange)
     return () => subscription.remove()
   }, [onViewportChange])
+
+  useLayoutEffect(() => {
+    const controller = hostController(host)
+    if (controller === undefined || onTouchDown === undefined) {
+      return undefined
+    }
+    const subscription = controller.addOnTouchDownListener(onTouchDown)
+    return () => subscription.remove()
+  }, [onTouchDown])
 
   return <SketchCanvasHost {...props} ref={host} />
 }

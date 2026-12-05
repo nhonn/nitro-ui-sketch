@@ -124,6 +124,10 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_draw(JN
   asView(ptr)->engine->draw();
 }
 
+JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_touchDown(JNIEnv*, jobject, jlong ptr) {
+  asView(ptr)->engine->touchDown();
+}
+
 JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_touch(JNIEnv* env, jobject, jlong ptr,
                                                                             jint action, jfloatArray samples,
                                                                             jint count, jint predictedCount,

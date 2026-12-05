@@ -75,9 +75,13 @@ class Engine final : public std::enable_shared_from_this<Engine> {
   void setSelectionColor(uint32_t color);
   uint32_t addSelectionListener(std::function<void(size_t)> listener);
   uint32_t addViewportListener(std::function<void(const Viewport&)> listener);
+  /** Called on `touchDown`. */
+  uint32_t addTouchDownListener(std::function<void()> listener);
   void removeListener(uint32_t token);
 
   // Main thread: input in view points.
+  /** The first finger or stylus of a gesture touched the view, whether it then draws, pans or moves the ruler. */
+  void touchDown();
   void touchBegan(const TouchSample& sample);
   void touchMoved(std::span<const TouchSample> samples, std::span<const TouchSample> predicted);
   void touchEnded(const TouchSample& sample);
@@ -161,6 +165,7 @@ class Engine final : public std::enable_shared_from_this<Engine> {
   uint32_t _nextListenerToken = 1;
   std::vector<std::pair<uint32_t, std::function<void(size_t)>>> _selectionListeners;
   std::vector<std::pair<uint32_t, std::function<void(const Viewport&)>>> _viewportListeners;
+  std::vector<std::pair<uint32_t, std::function<void()>>> _touchDownListeners;
 
   std::mutex _frameMutex;
   FrameState _frame;

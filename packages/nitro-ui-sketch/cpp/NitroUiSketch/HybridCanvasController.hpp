@@ -48,6 +48,7 @@ class HybridCanvasController final : public HybridCanvasControllerSpec {
       const Callback<void(double /* selectedStrokeCount */)>& listener) override;
   ListenerSubscription addOnViewportChangeListener(
       const Callback<void(const Viewport& /* viewport */)>& listener) override;
+  ListenerSubscription addOnTouchDownListener(const Callback<void()>& listener) override;
 
  private:
   std::shared_ptr<sketch::Engine> engine() const;

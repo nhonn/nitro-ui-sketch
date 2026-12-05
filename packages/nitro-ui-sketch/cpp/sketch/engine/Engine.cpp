@@ -177,9 +177,16 @@ uint32_t Engine::addViewportListener(std::function<void(const Viewport&)> listen
   return token;
 }
 
+uint32_t Engine::addTouchDownListener(std::function<void()> listener) {
+  const uint32_t token = _nextListenerToken++;
+  _touchDownListeners.emplace_back(token, std::move(listener));
+  return token;
+}
+
 void Engine::removeListener(uint32_t token) {
   std::erase_if(_selectionListeners, [token](const auto& entry) { return entry.first == token; });
   std::erase_if(_viewportListeners, [token](const auto& entry) { return entry.first == token; });
+  std::erase_if(_touchDownListeners, [token](const auto& entry) { return entry.first == token; });
 }
 
 void Engine::onDrawingChanged() {
@@ -215,6 +222,13 @@ void Engine::erase(Point from, Point to) {
     if (split.changed) {
       _drawing->replace({stroke}, split.pieces);
     }
+  }
+}
+
+void Engine::touchDown() {
+  const auto listeners = _touchDownListeners;
+  for (const auto& [token, listener] : listeners) {
+    listener();
   }
 }
 

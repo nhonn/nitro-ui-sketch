@@ -71,4 +71,6 @@ export declare class CanvasController extends HybridObject {
   ): ListenerSubscription
   /** Called when the viewport changes. */
   addOnViewportChangeListener(listener: (viewport: Viewport) => void): ListenerSubscription
+  /** Called when a finger or stylus first touches the canvas, whether it then draws, pans or moves the ruler. */
+  addOnTouchDownListener(listener: () => void): ListenerSubscription
 }

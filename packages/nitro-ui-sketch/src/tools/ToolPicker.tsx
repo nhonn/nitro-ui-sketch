@@ -1,10 +1,12 @@
 import {
   Fragment,
+  useImperativeHandle,
   useMemo,
   useState,
   useSyncExternalStore,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react'
 import { NitroModules } from 'nitro-core'
 import {
@@ -44,8 +46,16 @@ const cardPaletteColumns = 7
 /** Whether the system colour picker is available: on iOS it replaces the colour card's sliders. */
 const hasNativeColorPicker = NitroModules.hasHybridClass('nitrouisketch.NativeColorPicker')
 
+/** Imperative handle of {@linkcode ToolPicker}, received through its `ref`. */
+export interface ToolPickerHandle {
+  /** Closes the options card (widths, eraser modes or colours) when it is open. */
+  dismissOptions(): void
+}
+
 /** Props of {@linkcode ToolPicker}. */
 export interface ToolPickerProps {
+  /** Receives a handle to close the options card, e.g. from {@linkcode SketchCanvas}'s `onTouchDown`. */
+  ref?: Ref<ToolPickerHandle>
   /** The active tool, usually also passed to {@linkcode SketchCanvas}'s `tool`. */
   tool: Tool
   /** Called with the tool the user picks. Store it and pass it back as `tool`. */
@@ -106,6 +116,7 @@ export interface ToolPickerProps {
  * ```
  */
 export function ToolPicker({
+  ref,
   tool,
   onToolChange,
   items = defaultToolPickerItems,
@@ -129,6 +140,7 @@ export function ToolPicker({
   const [remembered, setRemembered] = useState(() => remember(defaultTools, tool))
   const tools = remember(remembered, tool)
   const [optionsFor, setOptionsFor] = useState<Instrument | 'color' | undefined>(undefined)
+  useImperativeHandle(ref, () => ({ dismissOptions: () => setOptionsFor(undefined) }), [])
   const [lastInk, setLastInk] = useState<InkType>(tool.type === 'ink' ? tool.ink : 'pen')
   if (tool.type === 'ink' && tool.ink !== lastInk) {
     setLastInk(tool.ink)

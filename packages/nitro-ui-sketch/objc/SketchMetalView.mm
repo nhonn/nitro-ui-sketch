@@ -223,7 +223,14 @@ typedef NS_ENUM(NSInteger, SketchGestureTarget) {
 
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
   [super touchesBegan:touches withEvent:event];
-  if (_engine == nullptr || _strokeTouch != nil) {
+  if (_engine == nullptr) {
+    return;
+  }
+  if (touches.count == [event touchesForView:self].count) {
+    // Every touch on this view is new: the first contact of a gesture.
+    _engine->touchDown();
+  }
+  if (_strokeTouch != nil) {
     // One stroke at a time; while a pencil draws, other touches are palm rejected.
     return;
   }

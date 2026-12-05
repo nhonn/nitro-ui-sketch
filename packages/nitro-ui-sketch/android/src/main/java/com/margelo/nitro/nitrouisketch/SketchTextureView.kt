@@ -130,6 +130,7 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
     val toolType = event.getToolType(0)
     val stylus = toolType == MotionEvent.TOOL_TYPE_STYLUS || toolType == MotionEvent.TOOL_TYPE_ERASER
     gestureBegun = false
+    SketchNative.touchDown(ptr)
     if (!stylus && SketchNative.rulerContains(ptr, event.x / density, event.y / density)) {
       // A finger on the ruler moves it; a second finger turns it.
       mode = Mode.RULER

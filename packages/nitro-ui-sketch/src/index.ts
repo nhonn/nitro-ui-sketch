@@ -1,7 +1,7 @@
 export { SketchCanvas, type SketchCanvasProps } from './SketchCanvas'
 export { GlassBackground, type GlassBackgroundProps } from './GlassBackground'
 export type { GlassStyle } from './types/GlassStyle'
-export { ToolPicker, type ToolPickerProps } from './tools/ToolPicker'
+export { ToolPicker, type ToolPickerHandle, type ToolPickerProps } from './tools/ToolPicker'
 export {
   InstrumentButton,
   instrumentButtonWidth,
