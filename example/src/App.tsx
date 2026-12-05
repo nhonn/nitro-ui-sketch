@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   SketchCanvas,
+  ToolPicker,
+  ToolPickerButton,
   Drawing,
   type CanvasController,
   type DrawingPolicy,
@@ -11,39 +13,6 @@ import { Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 
 import { Button } from './Button'
 
-type ToolChoice = 'pen' | 'marker' | 'pencil' | 'strokeEraser' | 'pixelEraser' | 'lasso'
-
-const tools: { choice: ToolChoice; title: string }[] = [
-  { choice: 'pen', title: 'Pen' },
-  { choice: 'marker', title: 'Marker' },
-  { choice: 'pencil', title: 'Pencil' },
-  { choice: 'strokeEraser', title: 'Eraser' },
-  { choice: 'pixelEraser', title: 'Pixel eraser' },
-  { choice: 'lasso', title: 'Lasso' },
-]
-const colors: { color: number; title: string }[] = [
-  { color: 0x000000ff, title: 'Black' },
-  { color: 0xe53935ff, title: 'Red' },
-  { color: 0x1e88e5ff, title: 'Blue' },
-  { color: 0x43a047ff, title: 'Green' },
-]
-const widths = [2, 6, 14]
-
-function toolFor(choice: ToolChoice, color: number, width: number): Tool {
-  switch (choice) {
-    case 'pen':
-    case 'marker':
-    case 'pencil':
-      return { type: 'ink', ink: choice, color: color, width: width }
-    case 'strokeEraser':
-      return { type: 'eraser', mode: 'stroke', width: width * 3 }
-    case 'pixelEraser':
-      return { type: 'eraser', mode: 'pixel', width: width * 3 }
-    case 'lasso':
-      return { type: 'lasso' }
-  }
-}
-
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
@@ -53,24 +22,14 @@ export function App() {
   const controller = useRef<CanvasController | null>(null)
   const saved = useRef<ArrayBuffer | null>(null)
   const [drawing, setDrawing] = useState(() => new Drawing())
-  const [choice, setChoice] = useState<ToolChoice>('pen')
-  const [color, setColor] = useState(0x000000ff)
-  const [width, setWidth] = useState(6)
+  const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
   const [policy, setPolicy] = useState<DrawingPolicy>('anyInput')
   const [strokeCount, setStrokeCount] = useState(0)
-  const [canUndo, setCanUndo] = useState(false)
-  const [canRedo, setCanRedo] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [selectedCount, setSelectedCount] = useState(0)
   const [status, setStatus] = useState('Draw with a finger or a stylus.')
 
-  const tool = useMemo(() => toolFor(choice, color, width), [choice, color, width])
-
-  const onDrawingChange = useCallback((changed: Drawing) => {
-    setStrokeCount(changed.strokeCount)
-    setCanUndo(changed.canUndo)
-    setCanRedo(changed.canRedo)
-  }, [])
+  const onDrawingChange = useCallback((changed: Drawing) => setStrokeCount(changed.strokeCount), [])
   const onViewportChange = useCallback((viewport: Viewport) => setZoom(viewport.zoom), [])
 
   const exportPng = useCallback(() => {
@@ -97,7 +56,7 @@ export function App() {
   }, [onDrawingChange])
 
   return (
-    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <View layout={{ flex: 1 }} style={{ background: 0xffffffff }}>
       <SketchCanvas
         ref={controller}
         layout={{ flex: 1 }}
@@ -111,42 +70,11 @@ export function App() {
         onSelectionChange={setSelectedCount}
         onViewportChange={onViewportChange}
       />
-      <View layout={{ padding: 12, gap: 8 }}>
-        <Text color={0x666666ff}>
-          {`${strokeCount} strokes · zoom ${zoom.toFixed(2)}× · undo ${canUndo ? 'yes' : 'no'} · redo ${canRedo ? 'yes' : 'no'}`}
-        </Text>
-        <Text color={0x666666ff}>{status}</Text>
+      <View layout={{ position: 'absolute', top: insets.top + 8, left: 12, right: 12, gap: 8 }}>
+        <Text
+          color={0x666666ff}
+        >{`${strokeCount} strokes · zoom ${zoom.toFixed(2)}× · ${status}`}</Text>
         <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {tools.map((entry) => (
-            <Button
-              key={entry.choice}
-              title={entry.title}
-              selected={choice === entry.choice}
-              onPress={() => setChoice(entry.choice)}
-            />
-          ))}
-        </View>
-        <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {colors.map((entry) => (
-            <Button
-              key={entry.title}
-              title={entry.title}
-              selected={color === entry.color}
-              onPress={() => setColor(entry.color)}
-            />
-          ))}
-          {widths.map((entry) => (
-            <Button
-              key={entry}
-              title={`${entry} pt`}
-              selected={width === entry}
-              onPress={() => setWidth(entry)}
-            />
-          ))}
-        </View>
-        <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Button title="Undo" onPress={() => drawing.undo()} />
-          <Button title="Redo" onPress={() => drawing.redo()} />
           <Button title="Clear" onPress={() => drawing.clear()} />
           <Button
             title={policy === 'anyInput' ? 'Finger draws' : 'Stylus only'}
@@ -160,10 +88,22 @@ export function App() {
           <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Button title="Delete" onPress={() => controller.current?.deleteSelection()} />
             <Button title="Duplicate" onPress={() => controller.current?.duplicateSelection()} />
-            <Button title="Recolour" onPress={() => controller.current?.setSelectionColor(color)} />
           </View>
         ) : null}
       </View>
+      <ToolPicker
+        tool={tool}
+        onToolChange={setTool}
+        drawing={drawing}
+        accessory={
+          <ToolPickerButton
+            onPress={() => controller.current?.setViewport({ zoom: 1, x: 0, y: 0 })}
+          >
+            1×
+          </ToolPickerButton>
+        }
+        layout={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 16 }}
+      />
     </View>
   )
 }

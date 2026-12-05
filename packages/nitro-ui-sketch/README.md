@@ -46,6 +46,39 @@ export function Notes() {
 
 Colours are `0xRRGGBBAA` numbers; sizes and positions are content points.
 
+## Tool picker
+
+`ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, marker, pencil, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width or eraser mode. Each instrument remembers its own colour and width.
+
+```tsx
+import { useState } from 'react'
+import { Drawing, SketchCanvas, ToolPicker, toolPickerThemes, type Tool } from 'nitro-ui-sketch'
+import { View } from 'nitro-ui-renderer'
+
+export function Notes() {
+  const [drawing] = useState(() => new Drawing())
+  const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
+  return (
+    <View layout={{ flex: 1 }}>
+      <SketchCanvas layout={{ flex: 1 }} drawing={drawing} tool={tool} />
+      <ToolPicker
+        tool={tool}
+        onToolChange={setTool}
+        drawing={drawing}
+        theme={{ ...toolPickerThemes.dark, accent: '#ff9f0a', cornerRadius: 24 }}
+        layout={{ position: 'absolute', left: 0, right: 0, bottom: 32 }}
+      />
+    </View>
+  )
+}
+```
+
+Customize it with `instruments` (which ones, in order), `colors`, `widths` (`InstrumentWidths`), `labels`, `accessory` (extra content such as a `ToolPickerButton`) and `theme`. A `ToolPickerTheme` sets the material, every colour, the hairline, the shadows, the corner radius, and the barrel and eraser colours; spread a preset from `toolPickerThemes` to change a few fields. Without `theme`, the picker follows the system colour scheme.
+
+On iOS 26 and later the default `light` and `dark` presets draw the bar on Liquid Glass; elsewhere they fall back to the theme's `background`. Set `glass: { style: 'clear', tint: '#007aff33' }` to change the glass, or use `toolPickerThemes.solidLight` / `.solidDark` (or `glass: undefined`) for a solid bar everywhere. `<GlassBackground glassStyle fallbackColor tint style={{ cornerRadius }} />` is exported for your own panels: it takes no children, so place it absolutely behind them.
+
+The parts are exported for custom layouts: `InstrumentButton`, `ColorPalette`, `StrokeWidthPicker`, `EraserModePicker` and `ToolPickerButton`, each taking the same `theme`.
+
 ## API
 
 | Symbol             | Description                                                                                                                                                                                                                                                                                                                                                                       |
@@ -54,6 +87,7 @@ Colours are `0xRRGGBBAA` numbers; sizes and positions are content points.
 | `Tool`             | `{ type: 'ink', ink: 'pen' \| 'marker' \| 'pencil', color, width }`, `{ type: 'eraser', mode: 'stroke' \| 'pixel', width }` or `{ type: 'lasso' }`.                                                                                                                                                                                                                               |
 | `Drawing`          | `new Drawing()`, `Drawing.fromData(data)`, `strokeCount`, `bounds`, `canUndo`, `canRedo`, `getStrokes()`, `addStroke(ink, points)`, `removeStroke(stroke)`, `clear()`, `undo()`, `redo()` (100 steps), `copy()`, `toData()`, `toImage({ format, quality, scale, rect?, backgroundColor? })`, `toSvg({ rect?, backgroundColor? })`, `toPdf(...)`, `addOnChangeListener(listener)`. |
 | `Stroke`           | Immutable: `id`, `ink`, `bounds`, `pointCount`, `getPoints()`.                                                                                                                                                                                                                                                                                                                    |
+| `<ToolPicker>`     | Props: `tool`, `onToolChange`, `drawing` (shows undo/redo), `instruments`, `colors` (default `defaultPaletteColors`), `widths` (default `defaultInstrumentWidths`), `labels` (default `defaultToolPickerLabels`), `theme` (`ToolPickerTheme`, presets `toolPickerThemes`), `accessory`, `layout`.                                                                                 |
 | `CanvasController` | `drawing`, `drawingPolicy`, `minimumZoom`, `maximumZoom`, `contentSize`, `viewport`, `setViewport(viewport)`, `getSelection()`, `setSelection(strokes)`, `deleteSelection()`, `duplicateSelection()`, `setSelectionColor(color)`, `selectedStrokeCount`, `addOnSelectionChangeListener`, `addOnViewportChangeListener`. Calls throw once its canvas is unmounted.                 |
 
 With a stylus, a pencil stroke ignores other touches (palm rejection). With `drawingPolicy="stylusOnly"`, one finger pans; otherwise two fingers pan and pinch.

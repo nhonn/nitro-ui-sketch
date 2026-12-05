@@ -1,4 +1,20 @@
 export { SketchCanvas, type SketchCanvasProps } from './SketchCanvas'
+export { GlassBackground, type GlassBackgroundProps } from './GlassBackground'
+export type { GlassStyle } from './types/GlassStyle'
+export { ToolPicker, type ToolPickerProps } from './tools/ToolPicker'
+export {
+  InstrumentButton,
+  instrumentButtonWidth,
+  type InstrumentButtonProps,
+} from './tools/InstrumentButton'
+export { ColorPalette, defaultPaletteColors, type ColorPaletteProps } from './tools/ColorPalette'
+export { StrokeWidthPicker, type StrokeWidthPickerProps } from './tools/StrokeWidthPicker'
+export { EraserModePicker, type EraserModePickerProps } from './tools/EraserModePicker'
+export { ToolPickerButton, type ToolPickerButtonProps } from './tools/ToolPickerButton'
+export { toolPickerThemes, type ToolPickerTheme } from './tools/ToolPickerTheme'
+export { defaultInstrumentWidths, type InstrumentWidths } from './tools/InstrumentWidths'
+export { defaultToolPickerLabels, type ToolPickerLabels } from './tools/ToolPickerLabels'
+export type { Instrument } from './tools/Instrument'
 export { CanvasController } from './specs/CanvasController.nitro'
 export { Drawing } from './specs/Drawing.nitro'
 export { Stroke } from './specs/Stroke.nitro'
