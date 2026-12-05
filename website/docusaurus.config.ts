@@ -22,7 +22,19 @@ const config: Config = {
 
   future: {
     v4: true,
-    faster: true,
+    // Everything `faster: true` enables, minus swcHtmlMinimizer: @swc/html's
+    // native binding fails to load in Cloudflare Pages builds.
+    faster: {
+      swcJsLoader: true,
+      swcJsMinimizer: true,
+      swcHtmlMinimizer: false,
+      lightningCssMinimizer: true,
+      mdxCrossCompilerCache: true,
+      rspackBundler: true,
+      rspackPersistentCache: true,
+      ssgWorkerThreads: true,
+      gitEagerVcs: true,
+    },
   },
 
   i18n: {
