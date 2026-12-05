@@ -7,7 +7,13 @@ import {
   type ReactNode,
 } from 'react'
 import { NitroModules } from 'nitro-core'
-import { View, useRootContext, type SharedViewProps } from 'nitro-ui-renderer'
+import {
+  ScrollView,
+  ScrollViewContent,
+  View,
+  useRootContext,
+  type SharedViewProps,
+} from 'nitro-ui-renderer'
 import type { SketchCanvas } from '../SketchCanvas'
 import type { Drawing } from '../specs/Drawing.nitro'
 import { NativeColorPicker } from '../specs/NativeColorPicker.nitro'
@@ -65,9 +71,12 @@ export interface ToolPickerProps {
   labels?: ToolPickerLabels
   /** Colours and shape. Default: `toolPickerThemes.light` or `.dark`, following the system colour scheme. */
   theme?: ToolPickerTheme
-  /** Extra content at the end of the bar, such as a {@linkcode ToolPickerButton}. */
+  /** Extra content at the end of the bar, such as a {@linkcode ToolPickerButton}. Scrolls with the controls. */
   accessory?: ReactNode
-  /** Layout of the picker: a column holding the options card, when open, above the bar. */
+  /**
+   * Layout of the picker: a column holding the options card, when open, above the bar.
+   * When the bar's controls are wider than the picker, the bar scrolls horizontally.
+   */
   layout?: SharedViewProps['layout']
 }
 
@@ -231,59 +240,73 @@ export function ToolPicker({
       <Surface
         theme={resolved}
         cornerRadius={barRadius}
-        layout={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          height: barHeight,
-          paddingHorizontal: metrics.paddingHorizontal,
-          gap: metrics.gap,
-        }}
+        layout={{ flexDirection: 'row', height: barHeight, maxWidth: '100%' }}
       >
-        {items.map((item) => {
-          if (isInstrument(item)) {
-            return (
-              <View key={item} layout={{ alignSelf: 'stretch', overflow: 'hidden' }}>
-                <InstrumentButton
-                  tool={tools[item]}
-                  selected={item === active}
-                  onPress={() => selectInstrument(item)}
-                  theme={resolved}
-                />
-              </View>
-            )
-          }
-          if (item === 'undo' || item === 'redo') {
-            if (drawing === undefined) {
-              return null
-            }
-            return item === 'undo' ? (
-              <ToolPickerButton
-                key={item}
-                size={buttonSize}
-                disabled={!history.canUndo}
-                onPress={() => drawing.undo()}
-                theme={resolved}
-              >
-                <HistoryIcon action="undo" size={buttonSize * 0.6} theme={resolved} />
-              </ToolPickerButton>
-            ) : (
-              <ToolPickerButton
-                key={item}
-                size={buttonSize}
-                disabled={!history.canRedo}
-                onPress={() => drawing.redo()}
-                theme={resolved}
-              >
-                <HistoryIcon action="redo" size={buttonSize * 0.6} theme={resolved} />
-              </ToolPickerButton>
-            )
-          }
-          if (item === 'swatches') {
-            return swatchesInBar ? <Fragment key={item}>{palette}</Fragment> : null
-          }
-          return <Fragment key={item}>{colorButton}</Fragment>
-        })}
-        {accessory}
+        <ScrollView
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          layout={{ flex: undefined, flexShrink: 1, flexDirection: 'row' }}
+          style={{ cornerRadius: barRadius }}
+        >
+          <ScrollViewContent
+            layout={{
+              // The default layout engine shrinks flex items to fit; the scrolled row must keep its full width.
+              flexShrink: 0,
+              flexDirection: 'row',
+              height: barHeight - 2 * resolved.borderWidth,
+              alignItems: 'center',
+              paddingHorizontal: metrics.paddingHorizontal,
+              gap: metrics.gap,
+            }}
+          >
+            {items.map((item) => {
+              if (isInstrument(item)) {
+                return (
+                  <View key={item} layout={{ alignSelf: 'stretch', overflow: 'hidden' }}>
+                    <InstrumentButton
+                      tool={tools[item]}
+                      selected={item === active}
+                      onPress={() => selectInstrument(item)}
+                      theme={resolved}
+                    />
+                  </View>
+                )
+              }
+              if (item === 'undo' || item === 'redo') {
+                if (drawing === undefined) {
+                  return null
+                }
+                return item === 'undo' ? (
+                  <ToolPickerButton
+                    key={item}
+                    size={buttonSize}
+                    disabled={!history.canUndo}
+                    onPress={() => drawing.undo()}
+                    theme={resolved}
+                  >
+                    <HistoryIcon action="undo" size={buttonSize * 0.6} theme={resolved} />
+                  </ToolPickerButton>
+                ) : (
+                  <ToolPickerButton
+                    key={item}
+                    size={buttonSize}
+                    disabled={!history.canRedo}
+                    onPress={() => drawing.redo()}
+                    theme={resolved}
+                  >
+                    <HistoryIcon action="redo" size={buttonSize * 0.6} theme={resolved} />
+                  </ToolPickerButton>
+                )
+              }
+              if (item === 'swatches') {
+                return swatchesInBar ? <Fragment key={item}>{palette}</Fragment> : null
+              }
+              return <Fragment key={item}>{colorButton}</Fragment>
+            })}
+            {accessory}
+          </ScrollViewContent>
+        </ScrollView>
       </Surface>
     </View>
   )

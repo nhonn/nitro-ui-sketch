@@ -7,11 +7,14 @@ import {
   type CanvasController,
   type DrawingPolicy,
   type Tool,
+  type ToolPickerDensity,
   type Viewport,
 } from 'nitro-ui-sketch'
 import { Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 
 import { Button } from './Button'
+
+const densities = [undefined, 'compact', 'comfortable', 'spacious'] as const
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -24,6 +27,7 @@ export function App() {
   const [drawing, setDrawing] = useState(() => new Drawing())
   const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
   const [policy, setPolicy] = useState<DrawingPolicy>('anyInput')
+  const [density, setDensity] = useState<ToolPickerDensity | undefined>(undefined)
   const [strokeCount, setStrokeCount] = useState(0)
   const [zoom, setZoom] = useState(1)
   const [selectedCount, setSelectedCount] = useState(0)
@@ -83,6 +87,12 @@ export function App() {
           <Button title="Export PNG" onPress={exportPng} />
           <Button title="Save" onPress={save} />
           <Button title="Load" onPress={load} />
+          <Button
+            title={`Density: ${density ?? 'auto'}`}
+            onPress={() =>
+              setDensity(densities[(densities.indexOf(density) + 1) % densities.length])
+            }
+          />
         </View>
         {selectedCount > 0 ? (
           <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -95,6 +105,7 @@ export function App() {
         tool={tool}
         onToolChange={setTool}
         drawing={drawing}
+        density={density}
         accessory={
           <ToolPickerButton
             onPress={() => controller.current?.setViewport({ zoom: 1, x: 0, y: 0 })}
