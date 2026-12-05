@@ -5,7 +5,9 @@ export { ToolPicker, type ToolPickerProps } from './tools/ToolPicker'
 export {
   InstrumentButton,
   instrumentButtonWidth,
+  RulerButton,
   type InstrumentButtonProps,
+  type RulerButtonProps,
 } from './tools/InstrumentButton'
 export { ColorPalette, defaultPaletteColors, type ColorPaletteProps } from './tools/ColorPalette'
 export { ColorPicker, type ColorPickerProps } from './tools/ColorPicker'

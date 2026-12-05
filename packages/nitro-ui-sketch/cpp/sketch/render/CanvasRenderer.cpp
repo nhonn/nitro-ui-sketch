@@ -1,5 +1,6 @@
 #include "sketch/render/CanvasRenderer.hpp"
 
+#include "sketch/render/RulerPainter.hpp"
 #include "sketch/render/StrokePainter.hpp"
 
 #include "tgfx/core/Canvas.h"
@@ -184,6 +185,9 @@ void CanvasRenderer::drawOverlays(tgfx::Surface* target, const FrameState& frame
   const auto toPixel = [&](Point p) {
     return tgfx::Point::Make((p.x - frame.viewport.x) * scale, (p.y - frame.viewport.y) * scale);
   };
+  if (frame.ruler.has_value()) {
+    drawRuler(canvas, *frame.ruler, frame.viewSize, frame.pixelRatio);
+  }
   if (frame.marquee.size() >= 2) {
     tgfx::Path path;
     path.moveTo(toPixel(frame.marquee.front()));

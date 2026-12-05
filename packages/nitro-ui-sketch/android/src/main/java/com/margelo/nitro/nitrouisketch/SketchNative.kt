@@ -23,6 +23,9 @@ internal object SketchNative {
   external fun zoomBy(ptr: Long, scale: Float, focusX: Float, focusY: Float)
   external fun panBy(ptr: Long, dx: Float, dy: Float)
   external fun endViewportGesture(ptr: Long)
+  external fun rulerContains(ptr: Long, x: Float, y: Float): Boolean
+  external fun beginRulerGesture(ptr: Long)
+  external fun transformRulerBy(ptr: Long, dx: Float, dy: Float, rotation: Float, focusX: Float, focusY: Float)
   external fun detach(ptr: Long)
   external fun destroy(ptr: Long)
 

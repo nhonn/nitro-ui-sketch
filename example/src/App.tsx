@@ -28,6 +28,7 @@ export function App() {
   const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
   const [policy, setPolicy] = useState<DrawingPolicy>('anyInput')
   const [density, setDensity] = useState<ToolPickerDensity | undefined>(undefined)
+  const [rulerActive, setRulerActive] = useState(false)
   const [strokeCount, setStrokeCount] = useState(0)
   const [zoom, setZoom] = useState(1)
   const [selectedCount, setSelectedCount] = useState(0)
@@ -68,6 +69,7 @@ export function App() {
         drawing={drawing}
         tool={tool}
         drawingPolicy={policy}
+        rulerActive={rulerActive}
         minimumZoom={0.5}
         maximumZoom={8}
         onDrawingChange={onDrawingChange}
@@ -105,6 +107,8 @@ export function App() {
         tool={tool}
         onToolChange={setTool}
         drawing={drawing}
+        rulerActive={rulerActive}
+        onRulerActiveChange={setRulerActive}
         density={density}
         accessory={
           <ToolPickerButton

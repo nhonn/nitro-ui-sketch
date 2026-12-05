@@ -38,6 +38,11 @@ export declare class CanvasController extends HybridObject {
   maximumZoom: number
   /** Scrollable content size in points; `undefined` uses the view's own size. */
   contentSize?: Size
+  /**
+   * Shows the ruler, a straightedge over the canvas. Strokes started on it or near an edge follow that edge.
+   * Drag it with one finger, turn it with two; it rests on multiples of 45°. Default `false`.
+   */
+  rulerActive: boolean
   /** The visible part of the content. */
   readonly viewport: Viewport
   /** Number of selected strokes. */

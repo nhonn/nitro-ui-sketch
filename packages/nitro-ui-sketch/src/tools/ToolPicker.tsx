@@ -23,7 +23,7 @@ import { ColorPalette, defaultPaletteColors } from './ColorPalette'
 import { ColorPicker, CustomColorButton } from './ColorPicker'
 import { EraserModePicker } from './EraserModePicker'
 import type { Instrument } from './Instrument'
-import { InstrumentButton } from './InstrumentButton'
+import { InstrumentButton, RulerButton } from './InstrumentButton'
 import { HistoryIcon } from './HistoryIcon'
 import { defaultInstrumentWidths, type InstrumentWidths } from './InstrumentWidths'
 import { horizontal, Slider } from './Slider'
@@ -58,6 +58,10 @@ export interface ToolPickerProps {
   items?: readonly ToolPickerItem[]
   /** The drawing the `undo` and `redo` items act on. Without it they are hidden. */
   drawing?: Drawing
+  /** Whether the canvas shows its ruler, usually also passed to {@linkcode SketchCanvas}'s `rulerActive`. */
+  rulerActive?: boolean
+  /** Called with the new value when the `ruler` item is tapped. Without it the `ruler` item is hidden. */
+  onRulerActiveChange?: (rulerActive: boolean) => void
   /** Swatch colours as `0xRRGGBBAA`, in two rows in the bar, or in the colour card. @default defaultPaletteColors */
   colors?: readonly number[]
   /**
@@ -81,8 +85,8 @@ export interface ToolPickerProps {
 }
 
 /**
- * A PencilKit-style tool palette: undo and redo, drawn instruments that rise when selected, colour swatches,
- * and a rainbow button that opens hue, saturation, brightness and opacity sliders for any colour.
+ * A PencilKit-style tool palette: undo and redo, drawn instruments that rise when selected, a ruler toggle,
+ * colour swatches, and a rainbow button that opens hue, saturation, brightness and opacity sliders for any colour.
  * Tapping the selected pen, marker, pencil or eraser opens a card above the bar with its widths and eraser modes.
  * Each instrument remembers its own colour and width while another one is active.
  * The bar comes in three densities (see {@linkcode ToolPickerDensity}) and shows only the
@@ -106,6 +110,8 @@ export function ToolPicker({
   onToolChange,
   items = defaultToolPickerItems,
   drawing,
+  rulerActive = false,
+  onRulerActiveChange,
   colors = defaultPaletteColors,
   density,
   widths = defaultInstrumentWidths,
@@ -268,6 +274,20 @@ export function ToolPicker({
                       tool={tools[item]}
                       selected={item === active}
                       onPress={() => selectInstrument(item)}
+                      theme={resolved}
+                    />
+                  </View>
+                )
+              }
+              if (item === 'ruler') {
+                if (onRulerActiveChange === undefined) {
+                  return null
+                }
+                return (
+                  <View key={item} layout={{ alignSelf: 'stretch', overflow: 'hidden' }}>
+                    <RulerButton
+                      active={rulerActive}
+                      onPress={() => onRulerActiveChange(!rulerActive)}
                       theme={resolved}
                     />
                   </View>

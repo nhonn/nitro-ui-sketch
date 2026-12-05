@@ -39,4 +39,5 @@ void drawingTests();
 void eraserTests();
 void lassoTests();
 void strokeBuilderTests();
+void rulerTests();
 void viewportTests();

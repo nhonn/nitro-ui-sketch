@@ -1,6 +1,6 @@
 # nitro-ui-sketch
 
-PencilKit-style ink canvas for [NitroUI](https://nitro-ui.com) apps on iOS and Android: pressure- and tilt-sensitive pen, marker and pencil inks, stroke and pixel erasers, lasso selection, zoom, undo, and PNG/JPEG/SVG/PDF export. One C++ ink engine renders with [tgfx](https://github.com/Tencent/tgfx) (Metal on iOS, OpenGL ES on Android); touches never cross into JavaScript.
+PencilKit-style ink canvas for [NitroUI](https://nitro-ui.com) apps on iOS and Android: pressure- and tilt-sensitive pen, marker and pencil inks, stroke and pixel erasers, lasso selection, a ruler, zoom, undo, and PNG/JPEG/SVG/PDF export. One C++ ink engine renders with [tgfx](https://github.com/Tencent/tgfx) (Metal on iOS, OpenGL ES on Android); touches never cross into JavaScript.
 
 ## Install
 
@@ -46,11 +46,23 @@ export function Notes() {
 
 Colours are `0xRRGGBBAA` numbers; sizes and positions are content points.
 
+## Ruler
+
+`rulerActive` shows a ruler over the canvas, as in PencilKit. Ink strokes that start on it or within 24 points of an edge are drawn straight along that edge. Drag it with one finger and turn it with two, in either drawing policy; it rests on multiples of 45° and shows its angle. A stylus on the ruler draws along its nearer edge. The ruler stays in place on screen while the canvas scrolls and zooms, and is never exported.
+
+`ToolPicker` toggles it with its `'ruler'` item when given `onRulerActiveChange`:
+
+```tsx
+const [rulerActive, setRulerActive] = useState(false)
+<SketchCanvas tool={tool} rulerActive={rulerActive} layout={{ flex: 1 }} />
+<ToolPicker tool={tool} onToolChange={setTool} rulerActive={rulerActive} onRulerActiveChange={setRulerActive} />
+```
+
 ## Tool picker
 
 `ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, marker, pencil, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width and opacity, or the eraser mode. Tap the rainbow button after the swatches to pick any colour: on iOS it opens the system colour picker (grid, spectrum, sliders, eyedropper and opacity), on Android hue, saturation, brightness and opacity sliders. It shows the current colour when that is not a swatch. Each instrument remembers its own colour and width.
 
-`items` picks what the bar shows, in order, each as its own control in one row: any of `'undo'`, `'redo'`, `'pen'`, `'marker'`, `'pencil'`, `'eraser'`, `'lasso'`, `'swatches'` and `'colorPicker'` (default `defaultToolPickerItems`, all of them). Undo and redo need `drawing`. Without `'colorPicker'` the swatches stay in the bar at every density. To place undo and redo elsewhere, leave them out and use `UndoRedoControls`, the same buttons on a matching panel.
+`items` picks what the bar shows, in order, each as its own control in one row: any of `'undo'`, `'redo'`, `'pen'`, `'marker'`, `'pencil'`, `'eraser'`, `'lasso'`, `'ruler'`, `'swatches'` and `'colorPicker'` (default `defaultToolPickerItems`, all of them). Undo and redo need `drawing`; the ruler needs `onRulerActiveChange`. Without `'colorPicker'` the swatches stay in the bar at every density. To place undo and redo elsewhere, leave them out and use `UndoRedoControls`, the same buttons on a matching panel.
 
 `density` sizes the bar: `'compact'` (short and tight, swatches move into the colour card so the bar fits a phone), `'comfortable'` or `'spacious'` (taller, larger swatches and buttons). It defaults to `'compact'` in windows narrower than 500 points and `'comfortable'` otherwise.
 
@@ -82,19 +94,19 @@ Customize it with `items`, `colors`, `widths` (`InstrumentWidths`), `labels`, `a
 
 On iOS 26 and later the default `light` and `dark` presets draw the bar on Liquid Glass; elsewhere they fall back to the theme's `background`. Set `glass: { style: 'clear', tint: '#007aff33' }` to change the glass, or use `toolPickerThemes.solidLight` / `.solidDark` (or `glass: undefined`) for a solid bar everywhere. `<GlassBackground glassStyle fallbackColor tint style={{ cornerRadius }} />` is exported for your own panels: it takes no children, so place it absolutely behind them.
 
-The parts are exported for custom layouts: `InstrumentButton`, `ColorPalette`, `ColorPicker`, `StrokeWidthPicker`, `EraserModePicker` and `ToolPickerButton`, each taking the same `theme`.
+The parts are exported for custom layouts: `InstrumentButton`, `RulerButton`, `ColorPalette`, `ColorPicker`, `StrokeWidthPicker`, `EraserModePicker` and `ToolPickerButton`, each taking the same `theme`.
 
 ## API
 
-| Symbol               | Description                                                                                                                                                                                                                                                                                                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<SketchCanvas>`     | The canvas. Props: `tool`, `drawing`, `drawingPolicy` (`'anyInput'` \| `'stylusOnly'`), `minimumZoom`, `maximumZoom` (default 1: no zoom), `contentSize`, `onDrawingChange`, `onSelectionChange`, `onViewportChange`, `ref` (a `CanvasController`), plus NitroUI `layout` and `style`.                                                                                            |
-| `Tool`               | `{ type: 'ink', ink: 'pen' \| 'marker' \| 'pencil', color, width }`, `{ type: 'eraser', mode: 'stroke' \| 'pixel', width }` or `{ type: 'lasso' }`.                                                                                                                                                                                                                               |
-| `Drawing`            | `new Drawing()`, `Drawing.fromData(data)`, `strokeCount`, `bounds`, `canUndo`, `canRedo`, `getStrokes()`, `addStroke(ink, points)`, `removeStroke(stroke)`, `clear()`, `undo()`, `redo()` (100 steps), `copy()`, `toData()`, `toImage({ format, quality, scale, rect?, backgroundColor? })`, `toSvg({ rect?, backgroundColor? })`, `toPdf(...)`, `addOnChangeListener(listener)`. |
-| `Stroke`             | Immutable: `id`, `ink`, `bounds`, `pointCount`, `getPoints()`.                                                                                                                                                                                                                                                                                                                    |
-| `<ToolPicker>`       | Props: `tool`, `onToolChange`, `items` (`ToolPickerItem[]`, default `defaultToolPickerItems`), `drawing` (for undo/redo), `colors` (default `defaultPaletteColors`), `density` (`ToolPickerDensity`), `widths` (default `defaultInstrumentWidths`), `labels` (default `defaultToolPickerLabels`), `theme` (`ToolPickerTheme`, presets `toolPickerThemes`), `accessory`, `layout`. |
-| `<UndoRedoControls>` | Props: `drawing`, `direction` (`'row'` \| `'column'`, default `'row'`), `buttonSize` (default 32), `theme`, `layout`. Each button is disabled while there is nothing to undo or redo.                                                                                                                                                                                             |
-| `CanvasController`   | `drawing`, `drawingPolicy`, `minimumZoom`, `maximumZoom`, `contentSize`, `viewport`, `setViewport(viewport)`, `getSelection()`, `setSelection(strokes)`, `deleteSelection()`, `duplicateSelection()`, `setSelectionColor(color)`, `selectedStrokeCount`, `addOnSelectionChangeListener`, `addOnViewportChangeListener`. Calls throw once its canvas is unmounted.                 |
+| Symbol               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<SketchCanvas>`     | The canvas. Props: `tool`, `drawing`, `drawingPolicy` (`'anyInput'` \| `'stylusOnly'`), `minimumZoom`, `maximumZoom` (default 1: no zoom), `contentSize`, `rulerActive` (default `false`), `onDrawingChange`, `onSelectionChange`, `onViewportChange`, `ref` (a `CanvasController`), plus NitroUI `layout` and `style`.                                                                                                                    |
+| `Tool`               | `{ type: 'ink', ink: 'pen' \| 'marker' \| 'pencil', color, width }`, `{ type: 'eraser', mode: 'stroke' \| 'pixel', width }` or `{ type: 'lasso' }`.                                                                                                                                                                                                                                                                                        |
+| `Drawing`            | `new Drawing()`, `Drawing.fromData(data)`, `strokeCount`, `bounds`, `canUndo`, `canRedo`, `getStrokes()`, `addStroke(ink, points)`, `removeStroke(stroke)`, `clear()`, `undo()`, `redo()` (100 steps), `copy()`, `toData()`, `toImage({ format, quality, scale, rect?, backgroundColor? })`, `toSvg({ rect?, backgroundColor? })`, `toPdf(...)`, `addOnChangeListener(listener)`.                                                          |
+| `Stroke`             | Immutable: `id`, `ink`, `bounds`, `pointCount`, `getPoints()`.                                                                                                                                                                                                                                                                                                                                                                             |
+| `<ToolPicker>`       | Props: `tool`, `onToolChange`, `items` (`ToolPickerItem[]`, default `defaultToolPickerItems`), `drawing` (for undo/redo), `rulerActive` and `onRulerActiveChange` (for the ruler), `colors` (default `defaultPaletteColors`), `density` (`ToolPickerDensity`), `widths` (default `defaultInstrumentWidths`), `labels` (default `defaultToolPickerLabels`), `theme` (`ToolPickerTheme`, presets `toolPickerThemes`), `accessory`, `layout`. |
+| `<UndoRedoControls>` | Props: `drawing`, `direction` (`'row'` \| `'column'`, default `'row'`), `buttonSize` (default 32), `theme`, `layout`. Each button is disabled while there is nothing to undo or redo.                                                                                                                                                                                                                                                      |
+| `CanvasController`   | `drawing`, `drawingPolicy`, `minimumZoom`, `maximumZoom`, `contentSize`, `rulerActive`, `viewport`, `setViewport(viewport)`, `getSelection()`, `setSelection(strokes)`, `deleteSelection()`, `duplicateSelection()`, `setSelectionColor(color)`, `selectedStrokeCount`, `addOnSelectionChangeListener`, `addOnViewportChangeListener`. Calls throw once its canvas is unmounted.                                                           |
 
 With a stylus, a pencil stroke ignores other touches (palm rejection). With `drawingPolicy="stylusOnly"`, one finger pans; otherwise two fingers pan and pinch.
 

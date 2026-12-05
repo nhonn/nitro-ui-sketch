@@ -7,6 +7,7 @@ int main() {
   lassoTests();
   strokeBuilderTests();
   viewportTests();
+  rulerTests();
   if (check::failed > 0) {
     std::fprintf(stderr, "%d of %d checks failed\n", check::failed, check::failed + check::passed);
     return 1;

@@ -12,6 +12,13 @@
 #include "tgfx/core/ColorSpace.h"
 #include "tgfx/gpu/metal/MetalWindow.h"
 
+/** What the pan, pinch and rotation gestures act on, chosen when the first of them begins. */
+typedef NS_ENUM(NSInteger, SketchGestureTarget) {
+  SketchGestureTargetNone,
+  SketchGestureTargetViewport,
+  SketchGestureTargetRuler,
+};
+
 @interface SketchMetalView () <UIGestureRecognizerDelegate>
 @end
 
@@ -31,7 +38,8 @@
   BOOL _strokeIsPencil;
   UIPinchGestureRecognizer* _pinch;
   UIPanGestureRecognizer* _pan;
-  BOOL _viewportGestureActive;
+  UIRotationGestureRecognizer* _rotation;
+  SketchGestureTarget _gestureTarget;
 }
 
 + (Class)layerClass {
@@ -87,6 +95,10 @@
   _pan.allowedTouchTypes = @[ @(UITouchTypeDirect) ];
   _pan.maximumNumberOfTouches = 2;
   [self addGestureRecognizer:_pan];
+  _rotation = [[UIRotationGestureRecognizer alloc] initWithTarget:self action:@selector(handleRotation:)];
+  _rotation.delegate = self;
+  _rotation.allowedTouchTypes = @[ @(UITouchTypeDirect) ];
+  [self addGestureRecognizer:_rotation];
 
   // The link retains its target; `releaseEngine` invalidates it to break that cycle.
   _displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
@@ -217,8 +229,10 @@
   }
   for (UITouch* touch in touches) {
     const BOOL pencil = touch.type == UITouchTypePencil;
-    const BOOL finger = touch.type == UITouchTypeDirect && _engine->fingerDraws();
-    if ((pencil || finger) && !_viewportGestureActive) {
+    // A finger on the ruler moves it instead of drawing.
+    const BOOL finger = touch.type == UITouchTypeDirect && _engine->fingerDraws() &&
+                        ![self rulerContains:[touch locationInView:self]];
+    if ((pencil || finger) && _gestureTarget == SketchGestureTargetNone) {
       _strokeTouch = touch;
       _strokeIsPencil = pencil;
       _engine->touchBegan([self sampleFrom:touch]);
@@ -248,6 +262,7 @@
 
 - (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
   [super touchesEnded:touches withEvent:event];
+  [self updateGestureTarget];
   UITouch* stroke = _strokeTouch;
   if (_engine == nullptr || stroke == nil || ![touches containsObject:stroke]) {
     return;
@@ -258,6 +273,7 @@
 
 - (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
   [super touchesCancelled:touches withEvent:event];
+  [self updateGestureTarget];
   UITouch* stroke = _strokeTouch;
   if (_engine == nullptr || stroke == nil || ![touches containsObject:stroke]) {
     return;
@@ -266,7 +282,11 @@
   _engine->touchCancelled();
 }
 
-// MARK: Zoom and pan
+// MARK: Zoom, pan and ruler
+
+- (BOOL)rulerContains:(CGPoint)point {
+  return _engine->rulerContains(static_cast<float>(point.x), static_cast<float>(point.y));
+}
 
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer*)recognizer {
   if (_engine == nullptr) {
@@ -275,51 +295,92 @@
   if (_strokeTouch != nil && _strokeIsPencil) {
     return NO;
   }
-  if (recognizer == _pan) {
-    return _pan.numberOfTouches >= (_engine->fingerDraws() ? 2u : 1u);
+  SketchGestureTarget target = _gestureTarget;
+  if (target == SketchGestureTargetNone) {
+    // A drawing finger that slides onto the ruler keeps drawing.
+    const BOOL onRuler = _strokeTouch == nil && [self rulerContains:[recognizer locationInView:self]];
+    target = onRuler ? SketchGestureTargetRuler : SketchGestureTargetViewport;
   }
-  return YES;
+  BOOL begins;
+  if (target == SketchGestureTargetRuler) {
+    begins = recognizer != _pinch;
+  } else if (recognizer == _pan) {
+    begins = _pan.numberOfTouches >= (_engine->fingerDraws() ? 2u : 1u);
+  } else {
+    begins = recognizer != _rotation;
+  }
+  if (begins && _gestureTarget == SketchGestureTargetNone) {
+    _gestureTarget = target;
+    if (target == SketchGestureTargetRuler) {
+      _engine->beginRulerGesture();
+    } else {
+      _engine->beginViewportGesture();
+    }
+  }
+  return begins;
+}
+
+- (BOOL)ownsRecognizer:(UIGestureRecognizer*)recognizer {
+  return recognizer == _pinch || recognizer == _pan || recognizer == _rotation;
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer*)recognizer
     shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer*)other {
-  return (recognizer == _pinch && other == _pan) || (recognizer == _pan && other == _pinch);
+  return [self ownsRecognizer:recognizer] && [self ownsRecognizer:other];
 }
 
 - (BOOL)isActive:(UIGestureRecognizer*)recognizer {
   return recognizer.state == UIGestureRecognizerStateBegan || recognizer.state == UIGestureRecognizerStateChanged;
 }
 
-- (void)updateViewportGesture {
-  if (_engine == nullptr) {
+/** Ends the gesture once none of its recognizers is active, including one that failed after it was allowed to begin. */
+- (void)updateGestureTarget {
+  if (_engine == nullptr || _gestureTarget == SketchGestureTargetNone) {
     return;
   }
-  const BOOL active = [self isActive:_pinch] || [self isActive:_pan];
-  if (active && !_viewportGestureActive) {
-    _viewportGestureActive = YES;
-    _engine->beginViewportGesture();
-  } else if (!active && _viewportGestureActive) {
-    _viewportGestureActive = NO;
+  if ([self isActive:_pinch] || [self isActive:_pan] || [self isActive:_rotation]) {
+    return;
+  }
+  if (_gestureTarget == SketchGestureTargetViewport) {
     _engine->endViewportGesture();
   }
+  _gestureTarget = SketchGestureTargetNone;
 }
 
 - (void)handlePinch:(UIPinchGestureRecognizer*)pinch {
-  [self updateViewportGesture];
-  if (_engine != nullptr && pinch.state == UIGestureRecognizerStateChanged) {
+  if (_engine != nullptr && pinch.state == UIGestureRecognizerStateChanged &&
+      _gestureTarget == SketchGestureTargetViewport) {
     const CGPoint focus = [pinch locationInView:self];
     _engine->zoomBy(static_cast<float>(pinch.scale), static_cast<float>(focus.x), static_cast<float>(focus.y));
     pinch.scale = 1;
   }
+  [self updateGestureTarget];
 }
 
 - (void)handlePan:(UIPanGestureRecognizer*)pan {
-  [self updateViewportGesture];
   if (_engine != nullptr && pan.state == UIGestureRecognizerStateChanged) {
     const CGPoint translation = [pan translationInView:self];
-    _engine->panBy(static_cast<float>(translation.x), static_cast<float>(translation.y));
+    const float dx = static_cast<float>(translation.x);
+    const float dy = static_cast<float>(translation.y);
+    if (_gestureTarget == SketchGestureTargetRuler) {
+      _engine->transformRulerBy(dx, dy, 0, 0, 0);
+    } else {
+      _engine->panBy(dx, dy);
+    }
     [pan setTranslation:CGPointZero inView:self];
   }
+  [self updateGestureTarget];
+}
+
+- (void)handleRotation:(UIRotationGestureRecognizer*)rotation {
+  if (_engine != nullptr && rotation.state == UIGestureRecognizerStateChanged &&
+      _gestureTarget == SketchGestureTargetRuler) {
+    const CGPoint focus = [rotation locationInView:self];
+    _engine->transformRulerBy(0, 0, static_cast<float>(rotation.rotation), static_cast<float>(focus.x),
+                              static_cast<float>(focus.y));
+    rotation.rotation = 0;
+  }
+  [self updateGestureTarget];
 }
 
 @end

@@ -182,6 +182,21 @@ JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_endView
   asView(ptr)->engine->endViewportGesture();
 }
 
+JNIEXPORT jboolean JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_rulerContains(JNIEnv*, jobject, jlong ptr,
+                                                                                        jfloat x, jfloat y) {
+  return asView(ptr)->engine->rulerContains(x, y) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_beginRulerGesture(JNIEnv*, jobject,
+                                                                                        jlong ptr) {
+  asView(ptr)->engine->beginRulerGesture();
+}
+
+JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_transformRulerBy(
+    JNIEnv*, jobject, jlong ptr, jfloat dx, jfloat dy, jfloat rotation, jfloat focusX, jfloat focusY) {
+  asView(ptr)->engine->transformRulerBy(dx, dy, rotation, focusX, focusY);
+}
+
 /** Render thread: frees the GPU surface. The handle stays valid for `destroy`. */
 JNIEXPORT void JNICALL Java_com_margelo_nitro_nitrouisketch_SketchNative_detach(JNIEnv*, jobject, jlong ptr) {
   asView(ptr)->releaseWindow();

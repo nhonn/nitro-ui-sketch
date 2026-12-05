@@ -38,6 +38,46 @@ export function InstrumentButton({
   theme,
 }: InstrumentButtonProps): ReactElement {
   const resolved = useToolPickerTheme(theme)
+  return (
+    <RisingGlyph selected={selected} onPress={onPress}>
+      {drawInstrument(tool, resolved)}
+    </RisingGlyph>
+  )
+}
+
+/** Props of {@linkcode RulerButton}. */
+export interface RulerButtonProps {
+  /** Raises the ruler, as the canvas shows it. Changes animate with a spring. */
+  active: boolean
+  /** Called on tap. Omit to make the ruler inert. */
+  onPress?: () => void
+  /** Colours of the ruler. Default: the preset for the current colour scheme. */
+  theme?: ToolPickerTheme
+}
+
+/**
+ * A drawn ruler that rises while the canvas shows its ruler, as in {@linkcode ToolPicker}.
+ * It is {@linkcode instrumentButtonWidth} points wide; place it like an {@linkcode InstrumentButton}.
+ */
+export function RulerButton({ active, onPress, theme }: RulerButtonProps): ReactElement {
+  const resolved = useToolPickerTheme(theme)
+  return (
+    <RisingGlyph selected={active} onPress={onPress}>
+      <Ruler theme={resolved} />
+    </RisingGlyph>
+  )
+}
+
+/** A tappable glyph that sits lower while not selected and springs up when selected. */
+function RisingGlyph({
+  selected,
+  onPress,
+  children,
+}: {
+  selected: boolean
+  onPress: (() => void) | undefined
+  children: ReactNode
+}): ReactElement {
   const gestures = usePress(onPress)
   const glyph = useRef<ViewRef | null>(null)
   const placed = useRef(false)
@@ -67,7 +107,7 @@ export function InstrumentButton({
       }}
     >
       <View ref={glyph} layout={{ alignItems: 'center' }}>
-        {drawInstrument(tool, resolved)}
+        {children}
       </View>
     </View>
   )
@@ -276,6 +316,30 @@ function Lasso({ theme }: { theme: ToolPickerTheme }): ReactElement {
         </View>
       </Cone>
       <Barrel theme={theme} />
+    </View>
+  )
+}
+
+const rulerTicks = Array.from({ length: 18 }, (_, index) => index)
+
+/** A flat ruler with ticks down its left edge, longer every other one. */
+function Ruler({ theme }: { theme: ToolPickerTheme }): ReactElement {
+  return (
+    <View
+      layout={{ width: barrel + 2, height: barrelLength + 30, marginTop: 6, paddingTop: 6, gap: 5 }}
+      style={{
+        background: barrelFill(theme),
+        cornerRadius: 3,
+        maskedCorners: ['topLeft', 'topRight'],
+      }}
+    >
+      {rulerTicks.map((tick) => (
+        <View
+          key={tick}
+          layout={{ width: tick % 2 === 0 ? 9 : 5, height: 1 }}
+          style={{ background: theme.secondaryForeground }}
+        />
+      ))}
     </View>
   )
 }

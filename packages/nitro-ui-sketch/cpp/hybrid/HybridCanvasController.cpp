@@ -109,6 +109,14 @@ void HybridCanvasController::setContentSize(const std::optional<Size>& contentSi
                                                    : std::nullopt);
 }
 
+bool HybridCanvasController::getRulerActive() {
+  return engine()->rulerActive();
+}
+
+void HybridCanvasController::setRulerActive(bool rulerActive) {
+  engine()->setRulerActive(rulerActive);
+}
+
 Viewport HybridCanvasController::getViewport() {
   return fromSketch(engine()->viewport());
 }

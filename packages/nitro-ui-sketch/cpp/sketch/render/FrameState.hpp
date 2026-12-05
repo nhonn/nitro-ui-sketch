@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sketch/engine/Viewport.hpp"
+#include "sketch/geometry/Ruler.hpp"
 #include "sketch/geometry/StrokeGeometry.hpp"
 #include "sketch/model/Stroke.hpp"
 
@@ -36,6 +37,9 @@ struct FrameState {
   /** Strokes being dragged; drawn translated and left out of the committed cache. */
   StrokeList dragged;
   Point dragTranslation;
+
+  /** The ruler in view points while it is shown. */
+  std::optional<Ruler> ruler;
 };
 
 } // namespace sketch

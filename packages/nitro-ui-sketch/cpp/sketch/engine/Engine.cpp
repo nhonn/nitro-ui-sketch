@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <stdexcept>
 #include <unordered_set>
 
@@ -222,8 +223,10 @@ void Engine::touchBegan(const TouchSample& sample) {
   const Point content = toContent(sample);
   switch (_tool.kind) {
     case ToolKind::Ink:
+      _strokeRulerOffset = _rulerActive ? _ruler.snapOffset({sample.x, sample.y}, _tool.ink.width * _viewport.zoom / 2)
+                                        : std::nullopt;
       _builder.emplace(_tool.ink);
-      _builder->add(sample, content);
+      _builder->add(sample, inkPosition(sample));
       _predicted.clear();
       _mode = Mode::Ink;
       ++_liveGeneration;
@@ -254,9 +257,9 @@ void Engine::touchMoved(std::span<const TouchSample> samples, std::span<const To
     case Mode::None:
       return;
     case Mode::Ink:
-      for (const auto& sample : samples) _builder->add(sample, toContent(sample));
+      for (const auto& sample : samples) _builder->add(sample, inkPosition(sample));
       _predicted.clear();
-      for (const auto& sample : predicted) _predicted.push_back(_builder->preview(sample, toContent(sample)));
+      for (const auto& sample : predicted) _predicted.push_back(_builder->preview(sample, inkPosition(sample)));
       break;
     case Mode::Erase:
       for (const auto& sample : samples) {
@@ -294,6 +297,7 @@ void Engine::touchEnded(const TouchSample& sample) {
       const Ink ink = _builder->ink();
       _builder.reset();
       _predicted.clear();
+      _strokeRulerOffset.reset();
       ++_liveGeneration;
       _drawing->append(Stroke::make(ink, std::move(points)));
       break;
@@ -335,6 +339,7 @@ void Engine::cancelInteraction() {
     case Mode::Ink:
       _builder.reset();
       _predicted.clear();
+      _strokeRulerOffset.reset();
       ++_liveGeneration;
       break;
     case Mode::Erase:
@@ -380,8 +385,52 @@ void Engine::endViewportGesture() {
 void Engine::resize(float widthPoints, float heightPoints, float pixelRatio) {
   _viewSize = {std::max(widthPoints, 0.0f), std::max(heightPoints, 0.0f)};
   _pixelRatio = pixelRatio > 0 ? pixelRatio : 1;
+  fitRuler();
   // Re-clamp against the new size; `applyViewport` publishes only on change, so publish too.
   applyViewport(_viewport);
+  publish();
+}
+
+// MARK: Ruler
+
+Point Engine::inkPosition(const TouchSample& sample) const {
+  const Point view{sample.x, sample.y};
+  return _viewport.toContent(_strokeRulerOffset.has_value() ? _ruler.project(view, *_strokeRulerOffset) : view);
+}
+
+void Engine::fitRuler() {
+  if (!_rulerActive || _viewSize.width <= 0 || _viewSize.height <= 0) return;
+  if (!_rulerPlaced) {
+    _rulerPlaced = true;
+    _ruler = {{_viewSize.width / 2, _viewSize.height / 2}, -std::numbers::pi_v<float> / 4};
+    return;
+  }
+  _ruler.center = {std::clamp(_ruler.center.x, 0.0f, _viewSize.width),
+                   std::clamp(_ruler.center.y, 0.0f, _viewSize.height)};
+}
+
+void Engine::setRulerActive(bool active) {
+  if (active == _rulerActive) return;
+  cancelInteraction();
+  _rulerActive = active;
+  fitRuler();
+  publish();
+}
+
+bool Engine::rulerContains(float x, float y) const {
+  return _rulerActive && _ruler.contains({x, y});
+}
+
+void Engine::beginRulerGesture() {
+  _rulerGestureAngle = _ruler.angle;
+}
+
+void Engine::transformRulerBy(float dx, float dy, float rotation, float focusX, float focusY) {
+  if (!_rulerActive || !std::isfinite(dx) || !std::isfinite(dy) || !std::isfinite(rotation)) return;
+  _rulerGestureAngle += rotation;
+  const float turn = snapRulerAngle(_rulerGestureAngle) - _ruler.angle;
+  _ruler = _ruler.transformed(dx, dy, turn, {focusX, focusY});
+  fitRuler();
   publish();
 }
 
@@ -429,6 +478,7 @@ void Engine::publish() {
       frame.dragged.clear();
       frame.dragTranslation = {};
     }
+    frame.ruler = _rulerActive && _rulerPlaced ? std::optional<Ruler>(_ruler) : std::nullopt;
   }
   std::function<void()> wake;
   {

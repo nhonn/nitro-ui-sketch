@@ -30,6 +30,8 @@ class HybridCanvasController final : public HybridCanvasControllerSpec {
   void setMaximumZoom(double maximumZoom) override;
   std::optional<Size> getContentSize() override;
   void setContentSize(const std::optional<Size>& contentSize) override;
+  bool getRulerActive() override;
+  void setRulerActive(bool rulerActive) override;
   Viewport getViewport() override;
   double getSelectedStrokeCount() override;
 

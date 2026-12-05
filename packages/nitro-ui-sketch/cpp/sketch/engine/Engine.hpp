@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sketch/engine/Viewport.hpp"
+#include "sketch/geometry/Ruler.hpp"
 #include "sketch/input/StrokeBuilder.hpp"
 #include "sketch/input/TouchSample.hpp"
 #include "sketch/model/Drawing.hpp"
@@ -87,6 +88,17 @@ class Engine final : public std::enable_shared_from_this<Engine> {
   void endViewportGesture();
   void resize(float widthPoints, float heightPoints, float pixelRatio);
 
+  // Main thread: the ruler, in view points.
+  /** Shows or hides the ruler; it first appears across the middle of the view at 45°. */
+  void setRulerActive(bool active);
+  bool rulerActive() const { return _rulerActive; }
+  /** Whether a finger at this view point grabs the ruler: it is shown and the point is on it. */
+  bool rulerContains(float x, float y) const;
+  /** Starts moving the ruler with `transformRulerBy`. */
+  void beginRulerGesture();
+  /** Turns the ruler by `rotation` radians about the focus, then moves it; it rests on multiples of 45°. */
+  void transformRulerBy(float dx, float dy, float rotation, float focusX, float focusY);
+
   // Any thread.
   void setWakeCallback(std::function<void()> wake);
 
@@ -102,6 +114,10 @@ class Engine final : public std::enable_shared_from_this<Engine> {
   enum class Mode { None, Ink, Erase, Marquee, Drag };
 
   Point toContent(const TouchSample& sample) const { return _viewport.toContent({sample.x, sample.y}); }
+  /** Content position of an ink sample, moved onto the ruler edge the stroke follows. */
+  Point inkPosition(const TouchSample& sample) const;
+  /** Keeps the ruler's centre in the view; the first time it is shown, centres it at 45°. */
+  void fitRuler();
   Size effectiveContentSize() const;
   void applyViewport(Viewport viewport);
   void replaceSelection(StrokeList strokes);
@@ -124,6 +140,14 @@ class Engine final : public std::enable_shared_from_this<Engine> {
   Viewport _viewport;
   StrokeList _selection;
   bool _gestureActive = false;
+
+  bool _rulerActive = false;
+  bool _rulerPlaced = false;
+  Ruler _ruler;
+  /** Unsnapped ruler angle while it is being turned. */
+  float _rulerGestureAngle = 0;
+  /** Offset from the ruler of the edge the current ink stroke follows. */
+  std::optional<float> _strokeRulerOffset;
 
   Mode _mode = Mode::None;
   std::optional<StrokeBuilder> _builder;

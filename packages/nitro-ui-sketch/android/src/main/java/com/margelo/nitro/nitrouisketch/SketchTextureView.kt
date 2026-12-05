@@ -13,12 +13,13 @@ import android.view.TextureView
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.hypot
 
 /** The ink canvas surface: one native engine, its render-thread drawing and its touches. */
 @SuppressLint("ViewConstructor")
 internal class SketchTextureView(context: Context) : TextureView(context), TextureView.SurfaceTextureListener {
-  private enum class Mode { NONE, STROKE, IGNORED, PAN, TRANSFORM }
+  private enum class Mode { NONE, STROKE, IGNORED, PAN, TRANSFORM, RULER }
 
   private val lock = Any()
   @Volatile private var nativePtr: Long = SketchNative.create()
@@ -39,6 +40,7 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
   private var lastX = 0f
   private var lastY = 0f
   private var lastSpan = 0f
+  private var lastAngle = 0f
   private var samples = FloatArray(SketchNative.FLOATS_PER_SAMPLE * 16)
   private var predictor: MotionPredictor? = null
 
@@ -128,7 +130,13 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
     val toolType = event.getToolType(0)
     val stylus = toolType == MotionEvent.TOOL_TYPE_STYLUS || toolType == MotionEvent.TOOL_TYPE_ERASER
     gestureBegun = false
-    if (stylus || SketchNative.fingerDraws(ptr)) {
+    if (!stylus && SketchNative.rulerContains(ptr, event.x / density, event.y / density)) {
+      // A finger on the ruler moves it; a second finger turns it.
+      mode = Mode.RULER
+      needsBaseline = true
+      parent?.requestDisallowInterceptTouchEvent(true)
+      SketchNative.beginRulerGesture(ptr)
+    } else if (stylus || SketchNative.fingerDraws(ptr)) {
       mode = Mode.STROKE
       strokePointerId = event.getPointerId(0)
       strokeIsStylus = stylus
@@ -152,6 +160,7 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
         enterTransform(ptr)
       }
       Mode.PAN, Mode.TRANSFORM -> enterTransform(ptr)
+      Mode.RULER -> needsBaseline = true
       Mode.NONE, Mode.IGNORED -> {}
     }
   }
@@ -201,8 +210,29 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
         lastX = event.x
         lastY = event.y
       }
+      Mode.RULER -> moveRuler(ptr, event, density)
       Mode.NONE, Mode.IGNORED -> {}
     }
+  }
+
+  /** Moves the ruler with the first one or two pointers, turning it with two. */
+  private fun moveRuler(ptr: Long, event: MotionEvent, density: Float) {
+    val two = event.pointerCount >= 2
+    val cx = if (two) (event.getX(0) + event.getX(1)) / 2 else event.getX(0)
+    val cy = if (two) (event.getY(0) + event.getY(1)) / 2 else event.getY(0)
+    val angle = if (two) atan2(event.getY(1) - event.getY(0), event.getX(1) - event.getX(0)) else lastAngle
+    if (!needsBaseline) {
+      var turn = angle - lastAngle
+      if (turn > PI) turn -= (2 * PI).toFloat()
+      if (turn < -PI) turn += (2 * PI).toFloat()
+      SketchNative.transformRulerBy(
+        ptr, (cx - lastX) / density, (cy - lastY) / density, turn, lastX / density, lastY / density,
+      )
+    }
+    needsBaseline = false
+    lastX = cx
+    lastY = cy
+    lastAngle = angle
   }
 
   private fun onPointerUp(ptr: Long, event: MotionEvent, density: Float) {
@@ -224,6 +254,7 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
           needsBaseline = true
         }
       }
+      Mode.RULER -> needsBaseline = true
       Mode.PAN, Mode.NONE, Mode.IGNORED -> {}
     }
   }
@@ -239,7 +270,7 @@ internal class SketchTextureView(context: Context) : TextureView(context), Textu
           SketchNative.touch(ptr, SketchNative.ACTION_ENDED, samples, 1, 0, strokeIsStylus)
         }
       }
-      Mode.PAN, Mode.TRANSFORM, Mode.NONE, Mode.IGNORED -> {}
+      Mode.PAN, Mode.TRANSFORM, Mode.RULER, Mode.NONE, Mode.IGNORED -> {}
     }
     if (gestureBegun) {
       gestureBegun = false

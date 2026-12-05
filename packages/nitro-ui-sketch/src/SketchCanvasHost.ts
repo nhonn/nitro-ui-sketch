@@ -20,6 +20,8 @@ export type SketchCanvasHostProps = Omit<SharedViewProps, 'children'> & {
   maximumZoom?: number
   /** Scrollable content size in points. Default: the view's own size. */
   contentSize?: Size
+  /** Shows the ruler; see `CanvasController.rulerActive`. Default `false`. */
+  rulerActive?: boolean
 }
 
 declare module 'nitro-ui-renderer' {
@@ -84,6 +86,9 @@ export const SketchCanvasHost = registerView(
     },
     contentSize: (view, contentSize) => {
       controllerOf(view).contentSize = contentSize
+    },
+    rulerActive: (view, rulerActive) => {
+      controllerOf(view).rulerActive = rulerActive ?? false
     },
   },
 )
