@@ -5,10 +5,13 @@ import PackageDescription
 
 let name = "NitroUiSketch"
 let generated = "nitrogen/generated"
-let tgfxFramework = "vendor/tgfx/ios/libtgfx.xcframework"
+// Prebuilt tgfx is a release asset, not part of the npm tarball.
+// `bun run release:tgfx` uploads it for the nitro-ui-tgfx devDependency and rewrites these two lines.
+let tgfxVersion = "0.4.0"
+let tgfxChecksum = "d38756d2d9ae2430489fd4b6ed06f8190640f49e921689c3724a5701f9d014cf"
 let tgfxHeaders = "vendor/tgfx/include"
-guard exists(tgfxFramework) else {
-  fatalError("[nitro-ui-sketch] \(tgfxFramework) is missing. Run `bun install` in the nitro-ui-sketch repository.")
+guard exists(tgfxHeaders) else {
+  fatalError("[nitro-ui-sketch] \(tgfxHeaders) is missing. Run `bun install` in the nitro-ui-sketch repository.")
 }
 let nitroDependencies: [Target.Dependency] = [
   .product(name: "NitroModules", package: "nitro-core"),
@@ -54,7 +57,11 @@ let package = Package(
     .package(path: "../nitro-ui-renderer"),
   ],
   targets: [
-    .binaryTarget(name: "\(name)Tgfx", path: tgfxFramework),
+    .binaryTarget(
+      name: "\(name)Tgfx",
+      url: "https://github.com/nhonn/nitro-ui-sketch/releases/download/tgfx-\(tgfxVersion)/libtgfx.xcframework.zip",
+      checksum: tgfxChecksum
+    ),
     .target(
       name: "\(name)Cxx",
       dependencies: [.target(name: "\(name)Tgfx")] + nitroDependencies,

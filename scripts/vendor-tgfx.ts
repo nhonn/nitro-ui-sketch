@@ -1,5 +1,7 @@
-// Copies the prebuilt tgfx libraries and headers from the `nitro-ui-tgfx` devDependency into
-// packages/nitro-ui-sketch/vendor/tgfx, which ships inside the published tarball.
+// Copies the tgfx headers and notices from the `nitro-ui-tgfx` devDependency into
+// packages/nitro-ui-sketch/vendor/tgfx, which ships inside the published tarball. The libraries are
+// release assets pinned in Package.swift and android/nitro-ui.cmake (see release-tgfx.ts); this
+// fails while those pins lag the devDependency, so a bump cannot ship with stale binaries.
 import {
   constants,
   cpSync,
@@ -13,7 +15,8 @@ import { dirname, join } from 'node:path'
 
 const manifestPath = Bun.resolveSync('nitro-ui-tgfx/package.json', import.meta.dir)
 const source = dirname(manifestPath)
-const dest = join(import.meta.dir, '..', 'packages', 'nitro-ui-sketch', 'vendor', 'tgfx')
+const pkg = join(import.meta.dir, '..', 'packages', 'nitro-ui-sketch')
+const dest = join(pkg, 'vendor', 'tgfx')
 const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'))
 if (
   typeof manifest !== 'object' ||
@@ -23,18 +26,28 @@ if (
 ) {
   throw new Error('vendor-tgfx: nitro-ui-tgfx/package.json has no version')
 }
-const stamp = `nitro-ui-tgfx@${manifest.version}`
+
+for (const [file, pattern] of [
+  ['Package.swift', /^let tgfxVersion = "(.*)"$/m],
+  ['android/nitro-ui.cmake', /^set\(SKETCH_TGFX_VERSION "(.*)"\)$/m],
+] as const) {
+  const pinned = pattern.exec(readFileSync(join(pkg, file), 'utf8'))?.[1]
+  if (pinned !== manifest.version) {
+    throw new Error(
+      `vendor-tgfx: ${file} pins tgfx ${pinned} but nitro-ui-tgfx is ${manifest.version}; run \`bun run release:tgfx\``,
+    )
+  }
+}
+
+const stamp = `nitro-ui-tgfx@${manifest.version} headers`
 const stampPath = join(dest, '.version')
 
 const current = existsSync(stampPath) ? readFileSync(stampPath, 'utf8').trim() : ''
-if (current === stamp && existsSync(join(dest, 'ios', 'libtgfx.xcframework', 'Info.plist'))) {
+if (current === stamp) {
   process.exit(0)
 }
 
 const copies: [string, string][] = [
-  ['core/ios/libs/libtgfx.xcframework', 'ios/libtgfx.xcframework'],
-  ['core/android/libs/arm64-v8a/libtgfx.a', 'android/arm64-v8a/libtgfx.a'],
-  ['core/android/libs/x86_64/libtgfx.a', 'android/x86_64/libtgfx.a'],
   ['core/cpp/third_party/tgfx/include', 'include'],
   ['core/cpp/third_party/tgfx/LICENSE.txt', 'LICENSE.txt'],
   ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'],

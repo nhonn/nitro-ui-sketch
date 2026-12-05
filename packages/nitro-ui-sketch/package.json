@@ -21,7 +21,9 @@
     "ios",
     "objc",
     "cpp",
-    "vendor",
+    "vendor/tgfx/include",
+    "vendor/tgfx/LICENSE.txt",
+    "vendor/tgfx/THIRD_PARTY_NOTICES.md",
     "android",
     "nitro.json",
     "Package.swift",
@@ -32,7 +34,7 @@
   "scripts": {
     "specs": "bun run --bun nitrogen",
     "typecheck": "tsc --noEmit",
-    "prepack": "test -f vendor/tgfx/ios/libtgfx.xcframework/Info.plist && test -f vendor/tgfx/android/arm64-v8a/libtgfx.a && test -f vendor/tgfx/android/x86_64/libtgfx.a"
+    "prepack": "bun ../../scripts/vendor-tgfx.ts"
   },
   "dependencies": {
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"

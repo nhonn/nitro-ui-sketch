@@ -11,6 +11,7 @@
   "scripts": {
     "postinstall": "bun scripts/vendor-tgfx.ts && bun run specs",
     "vendor:tgfx": "bun scripts/vendor-tgfx.ts",
+    "release:tgfx": "bun scripts/release-tgfx.ts",
     "specs": "bun run --cwd packages/nitro-ui-sketch specs",
     "typecheck": "bun run --cwd packages/nitro-ui-sketch typecheck && bun run --cwd example typecheck",
     "test": "cd packages/nitro-ui-sketch && bun test --pass-with-no-tests",
