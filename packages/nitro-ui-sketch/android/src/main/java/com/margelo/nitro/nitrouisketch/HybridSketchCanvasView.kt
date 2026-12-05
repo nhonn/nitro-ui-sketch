@@ -1,5 +1,7 @@
 package com.margelo.nitro.nitrouisketch
 
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.renderer.AndroidHost
@@ -27,7 +29,11 @@ class HybridSketchCanvasView private constructor(
   companion object : HybridSketchCanvasViewSpec.Companion {
     override fun constructor(): HybridSketchCanvasView {
       val canvas = SketchTextureView(AndroidHost.context)
-      return HybridSketchCanvasView(canvas, ViewState(canvas))
+      // TextureView throws on setBackground, so the renderer's background/border lives on this host;
+      // the canvas surface is transparent and fills it.
+      val host = FrameLayout(AndroidHost.context)
+      host.addView(canvas, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+      return HybridSketchCanvasView(canvas, ViewState(host))
     }
   }
 }
