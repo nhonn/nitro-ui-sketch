@@ -8,6 +8,8 @@ export {
   type InstrumentButtonProps,
 } from './tools/InstrumentButton'
 export { ColorPalette, defaultPaletteColors, type ColorPaletteProps } from './tools/ColorPalette'
+export { ColorPicker, type ColorPickerProps } from './tools/ColorPicker'
+export type { ToolPickerDensity } from './tools/ToolPickerDensity'
 export { StrokeWidthPicker, type StrokeWidthPickerProps } from './tools/StrokeWidthPicker'
 export { EraserModePicker, type EraserModePickerProps } from './tools/EraserModePicker'
 export { ToolPickerButton, type ToolPickerButtonProps } from './tools/ToolPickerButton'
