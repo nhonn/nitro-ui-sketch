@@ -20,7 +20,8 @@ import type { Instrument } from './Instrument'
 import { InstrumentButton } from './InstrumentButton'
 import { HistoryIcon } from './HistoryIcon'
 import { defaultInstrumentWidths, type InstrumentWidths } from './InstrumentWidths'
-import { StrokeWidthPicker } from './StrokeWidthPicker'
+import { horizontal, Slider } from './Slider'
+import { StrokeWidthPicker, strokeWidthPickerLength } from './StrokeWidthPicker'
 import { ToolPickerButton } from './ToolPickerButton'
 import { defaultToolPickerLabels, type ToolPickerLabels } from './ToolPickerLabels'
 import { densityMetrics, type DensityMetrics, type ToolPickerDensity } from './ToolPickerDensity'
@@ -305,16 +306,34 @@ function renderOptions(
     return colorCard
   }
   switch (tool.type) {
-    case 'ink':
+    case 'ink': {
+      const opaque = (tool.color | 0xff) >>> 0
       return (
-        <StrokeWidthPicker
-          widths={widths[tool.ink]}
-          selectedWidth={tool.width}
-          color={tool.color}
-          onSelectWidth={(width) => onToolChange({ ...tool, width: width })}
-          theme={theme}
-        />
+        <>
+          <StrokeWidthPicker
+            widths={widths[tool.ink]}
+            selectedWidth={tool.width}
+            onSelectWidth={(width) => onToolChange({ ...tool, width: width })}
+            theme={theme}
+          />
+          <View
+            layout={{ alignSelf: 'stretch', height: 0.5, marginHorizontal: -10 }}
+            style={{ background: theme.separator }}
+          />
+          <Slider
+            value={(tool.color & 0xff) / 255}
+            onChange={(opacity) =>
+              onToolChange({ ...tool, color: opaque - 0xff + Math.round(opacity * 255) })
+            }
+            track={horizontal([opaque - 0xff, opaque])}
+            checkerboard={true}
+            thumbColor={0xffffffff}
+            length={strokeWidthPickerLength(widths[tool.ink].length)}
+            theme={theme}
+          />
+        </>
       )
+    }
     case 'eraser':
       return (
         <>
@@ -328,7 +347,6 @@ function renderOptions(
             <StrokeWidthPicker
               widths={widths.eraser}
               selectedWidth={tool.width}
-              color={theme.foreground}
               onSelectWidth={(width) => onToolChange({ ...tool, width: width })}
               theme={theme}
             />

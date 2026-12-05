@@ -48,7 +48,7 @@ Colours are `0xRRGGBBAA` numbers; sizes and positions are content points.
 
 ## Tool picker
 
-`ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, marker, pencil, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width or eraser mode. Tap the rainbow button after the swatches to pick any colour: on iOS it opens the system colour picker (grid, spectrum, sliders, eyedropper and opacity), on Android hue, saturation, brightness and opacity sliders. It shows the current colour when that is not a swatch. Each instrument remembers its own colour and width.
+`ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, marker, pencil, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width and opacity, or the eraser mode. Tap the rainbow button after the swatches to pick any colour: on iOS it opens the system colour picker (grid, spectrum, sliders, eyedropper and opacity), on Android hue, saturation, brightness and opacity sliders. It shows the current colour when that is not a swatch. Each instrument remembers its own colour and width.
 
 `items` picks what the bar shows, in order, each as its own control in one row: any of `'undo'`, `'redo'`, `'pen'`, `'marker'`, `'pencil'`, `'eraser'`, `'lasso'`, `'swatches'` and `'colorPicker'` (default `defaultToolPickerItems`, all of them). Undo and redo need `drawing`. Without `'colorPicker'` the swatches stay in the bar at every density. To place undo and redo elsewhere, leave them out and use `UndoRedoControls`, the same buttons on a matching panel.
 
@@ -68,9 +68,9 @@ export function Notes() {
       <ToolPicker
         tool={tool}
         onToolChange={setTool}
-        theme={{ ...toolPickerThemes.dark, accent: '#ff9f0a', cornerRadius: 24 }}
         drawing={drawing}
         items={['undo', 'redo', 'pen', 'pencil', 'eraser', 'lasso', 'swatches', 'colorPicker']}
+        theme={{ ...toolPickerThemes.dark, cornerRadius: 24 }}
         layout={{ position: 'absolute', left: 0, right: 0, bottom: 32 }}
       />
     </View>

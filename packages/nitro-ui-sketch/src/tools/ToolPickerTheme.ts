@@ -9,7 +9,7 @@ import type { ToolPicker } from './ToolPicker'
  *
  * @example
  * ```tsx
- * <ToolPicker theme={{ ...toolPickerThemes.dark, accent: '#ff9f0a' }} ... />
+ * <ToolPicker theme={{ ...toolPickerThemes.dark, cornerRadius: 24 }} ... />
  * ```
  */
 export interface ToolPickerTheme {
@@ -33,12 +33,10 @@ export interface ToolPickerTheme {
   shadows: readonly BoxShadow[]
   /** Corner radius of the bar in points, capped at half its height (a capsule). */
   cornerRadius: number
-  /** Glyphs and labels. */
+  /** Glyphs and labels, and the fill of the selected stroke width. */
   foreground: ColorValue
   /** Width numbers printed on the instruments and other quiet text. */
   secondaryForeground: ColorValue
-  /** Selection highlight of the stroke width and eraser mode controls. */
-  accent: ColorValue
   /** Fill of round buttons and of the segmented control. */
   controlBackground: ColorValue
   /** Fill of the selected segment. */
@@ -66,7 +64,6 @@ const solidLight = {
   cornerRadius: 40,
   foreground: 0x3a3a3cff,
   secondaryForeground: 0x8e8e93ff,
-  accent: 0x007affff,
   controlBackground: 0x7676801f,
   selectedControlBackground: 0xffffffff,
   separator: 0x0000001f,
@@ -84,7 +81,6 @@ const solidDark = {
   cornerRadius: 40,
   foreground: 0xf2f2f7ff,
   secondaryForeground: 0x8e8e93ff,
-  accent: 0x0a84ffff,
   controlBackground: 0x7676803d,
   selectedControlBackground: 0x636366ff,
   separator: 0xffffff26,

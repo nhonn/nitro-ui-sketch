@@ -1,18 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react'
-import {
-  GestureRecognizerState,
-  PanGestureRecognizer,
-  Text,
-  View,
-  type ColorValue,
-  type LinearGradientBackground,
-} from 'nitro-ui-renderer'
+import { useState, type ReactElement } from 'react'
+import { Text, View } from 'nitro-ui-renderer'
 import { fromHsba, toHsba, type Hsba } from './hsba'
+import { horizontal, Slider } from './Slider'
 import type { ToolPicker } from './ToolPicker'
 import { useToolPickerTheme, type ToolPickerTheme } from './ToolPickerTheme'
 import { usePress } from './usePress'
 
-const thumbSize = 28
 const hueStops = [0, 1, 2, 3, 4, 5, 6].map((step) =>
   fromHsba({ hue: step / 6, saturation: 1, brightness: 1, alpha: 1 }),
 )
@@ -86,6 +79,7 @@ export function ColorPicker({
         value={hsba.alpha}
         onChange={(alpha) => update({ alpha: alpha })}
         track={horizontal([fromHsba({ ...hsba, alpha: 0 }), fromHsba({ ...hsba, alpha: 1 })])}
+        checkerboard={true}
       />
     </View>
   )
@@ -131,72 +125,6 @@ export function CustomColorButton({
           </Text>
         ) : null}
       </View>
-    </View>
-  )
-}
-
-function horizontal(colors: ColorValue[]): LinearGradientBackground {
-  return {
-    type: 'linear-gradient',
-    colors: colors,
-    start: { x: 0, y: 0.5 },
-    end: { x: 1, y: 0.5 },
-  }
-}
-
-interface SliderProps {
-  /** Thumb position from 0 to 1. */
-  value: number
-  onChange: (value: number) => void
-  track: LinearGradientBackground
-  thumbColor: ColorValue
-  length: number
-  theme: ToolPickerTheme
-}
-
-function Slider({ value, onChange, track, thumbColor, length, theme }: SliderProps): ReactElement {
-  const travel = Math.max(1, length - thumbSize)
-  const latest = useRef({ value: value, onChange: onChange, travel: travel })
-  useLayoutEffect(() => {
-    latest.current = { value: value, onChange: onChange, travel: travel }
-  })
-  const [gestures] = useState(() => {
-    const pan = new PanGestureRecognizer()
-    let start = 0
-    pan.onPan = (recognizer, view) => {
-      const state = recognizer.state
-      if (state === GestureRecognizerState.Began) {
-        start = latest.current.value
-      }
-      if (state === GestureRecognizerState.Began || state === GestureRecognizerState.Changed) {
-        const moved = recognizer.translation(view).x / latest.current.travel
-        latest.current.onChange(Math.min(1, Math.max(0, start + moved)))
-      }
-    }
-    return [pan]
-  })
-  return (
-    <View
-      gestureRecognizers={gestures}
-      layout={{ width: length, height: thumbSize, borderWidth: 0.5 }}
-      style={{ background: track, cornerRadius: thumbSize / 2, borderColor: theme.separator }}
-    >
-      <View
-        layout={{
-          position: 'absolute',
-          top: -0.5,
-          left: value * travel - 0.5,
-          width: thumbSize,
-          height: thumbSize,
-          borderWidth: 3,
-        }}
-        style={{
-          background: thumbColor,
-          cornerRadius: thumbSize / 2,
-          borderColor: 0xffffffff,
-          boxShadow: [{ offsetX: 0, offsetY: 1, blurRadius: 3, color: 0x00000059 }],
-        }}
-      />
     </View>
   )
 }
