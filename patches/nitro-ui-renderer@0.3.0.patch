@@ -319,3 +319,69 @@ index c0cd1438449b6c3460ead3a2adf212c3b5d9ed24..7466dec776a106b794f19f7793056b3c
    // clipChildren only clips each child to its own bounds, so clip the content at this view's edge.
    // The canvas is in scrolled content coordinates here.
    override fun dispatchDraw(canvas: Canvas) {
+diff --git a/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt b/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt
+index dc34866dda9292ce0d34ed378fd5894057ae7f17..f8067bbad1a5bc4ee03734808c2a9ae3ef4b23e9 100644
+--- a/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt
++++ b/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt
+@@ -63,7 +63,15 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
+       return
+     }
+     val state = tag as ViewState
+-    requireShadowCanvas(canvas)
++    // Software canvases, such as View.drawToBitmap snapshots, can't draw RenderNodes, so they get no shadows.
++    if (!canvas.isHardwareAccelerated) {
++      val save = if (paintAlpha < 255) {
++        canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), paintAlpha)
++      } else 0
++      super.draw(canvas)
++      if (save != 0) canvas.restoreToCount(save)
++      return
++    }
+     renderer.update(width, height, state)
+     // Android's implicit alpha layer is bounded by the layout frame, cropping the outset.
+     val save = if (paintAlpha < 255) {
+@@ -77,7 +85,7 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
+ 
+   override fun dispatchDraw(canvas: Canvas) {
+     val renderer = shadows
+-    if (renderer != null && HybridApplication.supportsShadows) {
++    if (renderer != null && HybridApplication.supportsShadows && canvas.isHardwareAccelerated) {
+       renderer.drawInsets(canvas)
+     }
+     val state = tag as? ViewState
+diff --git a/android/src/main/java/com/margelo/nitro/renderer/ShadowGeometry.kt b/android/src/main/java/com/margelo/nitro/renderer/ShadowGeometry.kt
+index 29e9ee07ba0048f9bb79fe109e0978df15958d93..cd36454baf5dc7605c8d02d6918167b2b606820a 100644
+--- a/android/src/main/java/com/margelo/nitro/renderer/ShadowGeometry.kt
++++ b/android/src/main/java/com/margelo/nitro/renderer/ShadowGeometry.kt
+@@ -6,12 +6,6 @@ import android.graphics.RectF
+ import kotlin.math.abs
+ import kotlin.math.pow
+ 
+-internal fun requireShadowCanvas(canvas: Canvas) {
+-  if (!canvas.isHardwareAccelerated) {
+-    throw UnsupportedOperationException("Android shadows require a hardware-accelerated Canvas.")
+-  }
+-}
+-
+ internal fun shadowPixels(value: Double, density: Float): Float {
+   val pixels = (value * density).toFloat()
+   require(pixels.isFinite()) { "Shadow lengths must be finite." }
+diff --git a/android/src/main/java/com/margelo/nitro/renderer/VisibleImageView.kt b/android/src/main/java/com/margelo/nitro/renderer/VisibleImageView.kt
+index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..2b7bd6c6395ac47e3caba0c4abb8fa7cdee67bc3 100644
+--- a/android/src/main/java/com/margelo/nitro/renderer/VisibleImageView.kt
++++ b/android/src/main/java/com/margelo/nitro/renderer/VisibleImageView.kt
+@@ -47,12 +47,12 @@ internal class VisibleImageView(context: Context) :
+ 
+   override fun draw(canvas: Canvas) {
+     val renderer = shadows
+-    if (renderer == null || !HybridApplication.supportsShadows) {
++    // Software canvases, such as View.drawToBitmap snapshots, can't draw RenderNodes, so they get no shadows.
++    if (renderer == null || !HybridApplication.supportsShadows || !canvas.isHardwareAccelerated) {
+       super.draw(canvas)
+       return
+     }
+     val state = tag as ViewState
+-    requireShadowCanvas(canvas)
+     val recording = renderer.begin(width, height, state.density)
+     if (state.clipsContent && state.cornerPixels.any { it > 0f }) {
+       val clip = contentClip ?: ContentClip().also { contentClip = it }
