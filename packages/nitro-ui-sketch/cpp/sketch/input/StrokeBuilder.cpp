@@ -7,7 +7,7 @@
 
 namespace sketch {
 
-StrokeBuilder::Computed StrokeBuilder::compute(const TouchSample& sample, Point position, float zoom) const {
+StrokeBuilder::Computed StrokeBuilder::compute(const TouchSample& sample, Point position) const {
   float pressure;
   if (!_first.has_value()) {
     pressure = sample.force >= 0 ? std::clamp(sample.force, 0.0f, 1.0f) : 0.7f;
@@ -17,7 +17,7 @@ StrokeBuilder::Computed StrokeBuilder::compute(const TouchSample& sample, Point 
       target = std::clamp(sample.force, 0.0f, 1.0f);
     } else {
       const double dt = sample.time - _last.time;
-      const float speed = dt > 0 ? distance(position, _lastPosition) / static_cast<float>(dt) * zoom : 0;
+      const float speed = dt > 0 ? distance(position, _lastPosition) / static_cast<float>(dt) : 0;
       target = 1 - std::clamp(speed / 1800.0f, 0.0f, 0.6f);
     }
     pressure = _pressure + 0.3f * (target - _pressure);
@@ -47,11 +47,11 @@ StrokeBuilder::Computed StrokeBuilder::compute(const TouchSample& sample, Point 
   return {point, pressure};
 }
 
-bool StrokeBuilder::add(const TouchSample& sample, Point position, float zoom) {
-  if (_first.has_value() && distance(position, _lastPosition) < 0.5f / zoom) {
+bool StrokeBuilder::add(const TouchSample& sample, Point position) {
+  if (_first.has_value() && distance(position, _lastPosition) < 0.5f) {
     return false;
   }
-  const Computed computed = compute(sample, position, zoom);
+  const Computed computed = compute(sample, position);
   if (!_first.has_value()) {
     _first = sample;
   }
@@ -59,12 +59,11 @@ bool StrokeBuilder::add(const TouchSample& sample, Point position, float zoom) {
   _pressure = computed.pressure;
   _last = sample;
   _lastPosition = position;
-  _zoom = zoom;
   return true;
 }
 
 StrokePoint StrokeBuilder::preview(const TouchSample& sample, Point position) const {
-  return compute(sample, position, _zoom).point;
+  return compute(sample, position).point;
 }
 
 } // namespace sketch

@@ -1,5 +1,5 @@
 import {
-  useLayoutEffect,
+  Fragment,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -18,6 +18,7 @@ import { ColorPicker, CustomColorButton } from './ColorPicker'
 import { EraserModePicker } from './EraserModePicker'
 import type { Instrument } from './Instrument'
 import { InstrumentButton } from './InstrumentButton'
+import { HistoryIcon } from './HistoryIcon'
 import { defaultInstrumentWidths, type InstrumentWidths } from './InstrumentWidths'
 import { StrokeWidthPicker } from './StrokeWidthPicker'
 import { ToolPickerButton } from './ToolPickerButton'
@@ -25,9 +26,10 @@ import { defaultToolPickerLabels, type ToolPickerLabels } from './ToolPickerLabe
 import { densityMetrics, type DensityMetrics, type ToolPickerDensity } from './ToolPickerDensity'
 import { Surface } from './Surface'
 import { useToolPickerTheme, type ToolPickerTheme } from './ToolPickerTheme'
+import { defaultToolPickerItems, isInstrument, type ToolPickerItem } from './ToolPickerItem'
+import { useHistory } from './UndoRedoControls'
 import { defaultTools, instrumentOf, remember } from './tools'
 
-const allInstruments: readonly Instrument[] = ['pen', 'marker', 'pencil', 'eraser', 'lasso']
 /** Windows narrower than this, in points, default to the `compact` density, as PencilKit does on iPhone. */
 const compactWindowWidth = 500
 /** Most swatches in one row of the colour card, so it stays as wide as the sliders. */
@@ -41,10 +43,14 @@ export interface ToolPickerProps {
   tool: Tool
   /** Called with the tool the user picks. Store it and pass it back as `tool`. */
   onToolChange: (tool: Tool) => void
-  /** Shows undo and redo buttons for this drawing. Omit to hide them. */
+  /**
+   * Controls to show, in bar order; leave one out to hide it. Each is its own control in the row.
+   * Without `colorPicker`, the swatches stay in the bar at every density.
+   * @default defaultToolPickerItems
+   */
+  items?: readonly ToolPickerItem[]
+  /** The drawing the `undo` and `redo` items act on. Without it they are hidden. */
   drawing?: Drawing
-  /** Instruments to show, in order. @default ['pen', 'marker', 'pencil', 'eraser', 'lasso'] */
-  instruments?: readonly Instrument[]
   /** Swatch colours as `0xRRGGBBAA`, in two rows in the bar, or in the colour card. @default defaultPaletteColors */
   colors?: readonly number[]
   /**
@@ -52,16 +58,6 @@ export interface ToolPickerProps {
    * Default: `'compact'` in windows narrower than 500 points, `'comfortable'` otherwise.
    */
   density?: ToolPickerDensity
-  /**
-   * Shrinks the bar to the active instrument and its colour; tapping the instrument expands it again.
-   * Pass it with {@linkcode ToolPickerProps.onCollapsedChange} to control the state; omit it to let the picker
-   * keep its own, starting expanded.
-   */
-  collapsed?: boolean
-  /** Called when the user collapses or expands the bar. */
-  onCollapsedChange?: (collapsed: boolean) => void
-  /** Shows a button at the end of the bar that collapses it. @default true */
-  allowCollapse?: boolean
   /** Widths offered in the options card. @default defaultInstrumentWidths */
   widths?: InstrumentWidths
   /** Eraser mode titles. @default defaultToolPickerLabels */
@@ -79,25 +75,29 @@ export interface ToolPickerProps {
  * and a rainbow button that opens hue, saturation, brightness and opacity sliders for any colour.
  * Tapping the selected pen, marker, pencil or eraser opens a card above the bar with its widths and eraser modes.
  * Each instrument remembers its own colour and width while another one is active.
- * The bar comes in three densities (see {@linkcode ToolPickerDensity}) and collapses to the active instrument.
+ * The bar comes in three densities (see {@linkcode ToolPickerDensity}) and shows only the
+ * {@linkcode ToolPickerProps.items} you pass, each as its own control.
  *
  * @example
  * ```tsx
  * const [tool, setTool] = useState<Tool>({ type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 })
  * <SketchCanvas tool={tool} drawing={drawing} layout={{ flex: 1 }} />
- * <ToolPicker tool={tool} onToolChange={setTool} drawing={drawing} layout={{ position: 'absolute', bottom: 24, alignSelf: 'center' }} />
+ * <ToolPicker
+ *   tool={tool}
+ *   onToolChange={setTool}
+ *   drawing={drawing}
+ *   items={['undo', 'redo', 'pen', 'eraser', 'swatches']}
+ *   layout={{ position: 'absolute', bottom: 24, alignSelf: 'center' }}
+ * />
  * ```
  */
 export function ToolPicker({
   tool,
   onToolChange,
+  items = defaultToolPickerItems,
   drawing,
-  instruments = allInstruments,
   colors = defaultPaletteColors,
   density,
-  collapsed,
-  onCollapsedChange,
-  allowCollapse = true,
   widths = defaultInstrumentWidths,
   labels = defaultToolPickerLabels,
   theme,
@@ -109,17 +109,15 @@ export function ToolPicker({
   const narrowWindow = useNarrowWindow()
   const metrics: DensityMetrics =
     densityMetrics[density ?? (narrowWindow ? 'compact' : 'comfortable')]
-  const [ownCollapsed, setOwnCollapsed] = useState(false)
-  const isCollapsed = collapsed ?? ownCollapsed
   const active = instrumentOf(tool)
   const [remembered, setRemembered] = useState(() => remember(defaultTools, tool))
   const tools = remember(remembered, tool)
   const [optionsFor, setOptionsFor] = useState<Instrument | 'color' | undefined>(undefined)
   const [lastInk, setLastInk] = useState<InkType>(tool.type === 'ink' ? tool.ink : 'pen')
-  const history = useHistory(drawing)
   if (tool.type === 'ink' && tool.ink !== lastInk) {
     setLastInk(tool.ink)
   }
+  const history = useHistory(drawing)
 
   const switchTo = (next: Tool) => {
     setRemembered(tools)
@@ -152,7 +150,7 @@ export function ToolPicker({
     )
   }
   const toggleColorPicker = () => {
-    if (hasNativeColorPicker && swatchesInBar) {
+    if (hasNativeColorPicker && (swatchesInBar || !hasSwatches)) {
       presentNativeColorPicker()
     } else if (tool.type === 'ink') {
       setOptionsFor(optionsFor === 'color' ? undefined : 'color')
@@ -161,16 +159,13 @@ export function ToolPicker({
       setOptionsFor('color')
     }
   }
-  const setCollapsed = (next: boolean) => {
-    setOptionsFor(undefined)
-    setOwnCollapsed(next)
-    onCollapsedChange?.(next)
-  }
-
   const { barHeight, buttonSize, swatchSize } = metrics
   const barRadius = Math.min(resolved.cornerRadius, barHeight / 2)
   const inkColor = tool.type === 'ink' ? tool.color : tools[lastInk].color
-  const swatchesInBar = metrics.hasSwatchesInBar && !isCollapsed
+  const hasSwatches = items.includes('swatches')
+  const hasColorButton = items.includes('colorPicker')
+  const swatchesInBar = hasSwatches && (metrics.hasSwatchesInBar || !hasColorButton)
+  const cardPalette = hasSwatches && !swatchesInBar
   const palette = (
     <ColorPalette
       colors={colors}
@@ -187,7 +182,7 @@ export function ToolPicker({
   } else if (hasNativeColorPicker) {
     colorCard = (
       <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        {palette}
+        {cardPalette ? palette : null}
         <CustomColorButton
           customColor={undefined}
           onPress={presentNativeColorPicker}
@@ -199,7 +194,7 @@ export function ToolPicker({
   } else {
     colorCard = (
       <>
-        {swatchesInBar ? null : palette}
+        {cardPalette ? palette : null}
         <ColorPicker
           color={tool.color}
           onSelectColor={(color) => onToolChange({ ...tool, color: color })}
@@ -243,72 +238,51 @@ export function ToolPicker({
           gap: metrics.gap,
         }}
       >
-        {isCollapsed ? (
-          <>
-            <View layout={{ alignSelf: 'stretch', overflow: 'hidden' }}>
-              <InstrumentButton
-                tool={tool}
-                selected={true}
-                onPress={() => setCollapsed(false)}
-                theme={resolved}
-              />
-            </View>
-            {colorButton}
-            <ToolPickerButton
-              size={buttonSize}
-              onPress={() => setCollapsed(false)}
-              theme={resolved}
-            >
-              ›
-            </ToolPickerButton>
-          </>
-        ) : (
-          <>
-            {drawing === undefined ? null : (
-              <View layout={{ gap: (barHeight - 2 * buttonSize) / 4 }}>
-                <ToolPickerButton
-                  size={buttonSize}
-                  disabled={!history.canUndo}
-                  onPress={() => drawing.undo()}
-                  theme={resolved}
-                >
-                  ↶
-                </ToolPickerButton>
-                <ToolPickerButton
-                  size={buttonSize}
-                  disabled={!history.canRedo}
-                  onPress={() => drawing.redo()}
-                  theme={resolved}
-                >
-                  ↷
-                </ToolPickerButton>
-              </View>
-            )}
-            <View layout={{ flexDirection: 'row', alignSelf: 'stretch', overflow: 'hidden' }}>
-              {instruments.map((instrument) => (
+        {items.map((item) => {
+          if (isInstrument(item)) {
+            return (
+              <View key={item} layout={{ alignSelf: 'stretch', overflow: 'hidden' }}>
                 <InstrumentButton
-                  key={instrument}
-                  tool={tools[instrument]}
-                  selected={instrument === active}
-                  onPress={() => selectInstrument(instrument)}
+                  tool={tools[item]}
+                  selected={item === active}
+                  onPress={() => selectInstrument(item)}
                   theme={resolved}
                 />
-              ))}
-            </View>
-            {swatchesInBar ? palette : null}
-            {colorButton}
-            {accessory}
-            {allowCollapse ? (
+              </View>
+            )
+          }
+          if (item === 'undo' || item === 'redo') {
+            if (drawing === undefined) {
+              return null
+            }
+            return item === 'undo' ? (
               <ToolPickerButton
+                key={item}
                 size={buttonSize}
-                onPress={() => setCollapsed(true)}
+                disabled={!history.canUndo}
+                onPress={() => drawing.undo()}
                 theme={resolved}
               >
-                ‹
+                <HistoryIcon action="undo" size={buttonSize * 0.6} theme={resolved} />
               </ToolPickerButton>
-            ) : null}
-          </>
-        )}
+            ) : (
+              <ToolPickerButton
+                key={item}
+                size={buttonSize}
+                disabled={!history.canRedo}
+                onPress={() => drawing.redo()}
+                theme={resolved}
+              >
+                <HistoryIcon action="redo" size={buttonSize * 0.6} theme={resolved} />
+              </ToolPickerButton>
+            )
+          }
+          if (item === 'swatches') {
+            return swatchesInBar ? <Fragment key={item}>{palette}</Fragment> : null
+          }
+          return <Fragment key={item}>{colorButton}</Fragment>
+        })}
+        {accessory}
       </Surface>
     </View>
   )
@@ -377,23 +351,4 @@ function useNarrowWindow(): boolean {
     [viewController],
   )
   return useSyncExternalStore(store.subscribe, store.getSnapshot)
-}
-
-interface History {
-  canUndo: boolean
-  canRedo: boolean
-}
-
-function useHistory(drawing: Drawing | undefined): History {
-  const [history, setHistory] = useState<History>({ canUndo: false, canRedo: false })
-  useLayoutEffect(() => {
-    if (drawing === undefined) {
-      return undefined
-    }
-    const sync = () => setHistory({ canUndo: drawing.canUndo, canRedo: drawing.canRedo })
-    sync()
-    const subscription = drawing.addOnChangeListener(sync)
-    return () => subscription.remove()
-  }, [drawing])
-  return history
 }

@@ -14,7 +14,7 @@ class StrokeBuilder final {
   explicit StrokeBuilder(Ink ink) : _ink(ink) {}
 
   /** Returns false when the sample is too close to the previous one and was dropped. */
-  bool add(const TouchSample& sample, Point contentPosition, float zoom);
+  bool add(const TouchSample& sample, Point contentPosition);
   const std::vector<StrokePoint>& points() const { return _points; }
   const Ink& ink() const { return _ink; }
   /** The point `sample` would produce, without adding it. For predicted samples. */
@@ -25,7 +25,7 @@ class StrokeBuilder final {
     StrokePoint point;
     float pressure;
   };
-  Computed compute(const TouchSample& sample, Point contentPosition, float zoom) const;
+  Computed compute(const TouchSample& sample, Point contentPosition) const;
 
   Ink _ink;
   std::vector<StrokePoint> _points;
@@ -33,7 +33,6 @@ class StrokeBuilder final {
   TouchSample _last;
   Point _lastPosition;
   float _pressure = 0;
-  float _zoom = 1;
 };
 
 } // namespace sketch

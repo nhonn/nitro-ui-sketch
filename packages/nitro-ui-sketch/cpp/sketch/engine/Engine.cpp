@@ -223,7 +223,7 @@ void Engine::touchBegan(const TouchSample& sample) {
   switch (_tool.kind) {
     case ToolKind::Ink:
       _builder.emplace(_tool.ink);
-      _builder->add(sample, content, _viewport.zoom);
+      _builder->add(sample, content);
       _predicted.clear();
       _mode = Mode::Ink;
       ++_liveGeneration;
@@ -235,8 +235,7 @@ void Engine::touchBegan(const TouchSample& sample) {
       erase(content, content);
       break;
     case ToolKind::Lasso:
-      if (!_selection.empty() &&
-          boundsOf(_selection).inflate(kLassoGrabSlop / _viewport.zoom).contains(content)) {
+      if (!_selection.empty() && boundsOf(_selection).inflate(kLassoGrabSlop).contains(content)) {
         _mode = Mode::Drag;
         _dragStart = content;
         _dragTranslation = {};
@@ -255,7 +254,7 @@ void Engine::touchMoved(std::span<const TouchSample> samples, std::span<const To
     case Mode::None:
       return;
     case Mode::Ink:
-      for (const auto& sample : samples) _builder->add(sample, toContent(sample), _viewport.zoom);
+      for (const auto& sample : samples) _builder->add(sample, toContent(sample));
       _predicted.clear();
       for (const auto& sample : predicted) _predicted.push_back(_builder->preview(sample, toContent(sample)));
       break;
@@ -269,7 +268,7 @@ void Engine::touchMoved(std::span<const TouchSample> samples, std::span<const To
     case Mode::Marquee:
       for (const auto& sample : samples) {
         const Point content = toContent(sample);
-        if (distance(content, _marquee.back()) >= 1 / _viewport.zoom) _marquee.push_back(content);
+        if (distance(content, _marquee.back()) >= 1) _marquee.push_back(content);
       }
       break;
     case Mode::Drag:
