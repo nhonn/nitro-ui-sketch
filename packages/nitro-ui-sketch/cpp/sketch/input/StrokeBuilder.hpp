@@ -8,7 +8,7 @@
 
 namespace sketch {
 
-/** Turns touch samples into stroke points: decimation, pressure and tilt dynamics per ink. */
+/** Turns touch samples into stroke points: decimation, pressure, tilt and nib direction dynamics per ink. */
 class StrokeBuilder final {
  public:
   explicit StrokeBuilder(Ink ink) : _ink(ink) {}
@@ -24,6 +24,8 @@ class StrokeBuilder final {
   struct Computed {
     StrokePoint point;
     float pressure;
+    /** Fountain pen nib factor: 0 along the nib edge, 1 across it. */
+    float nib;
   };
   Computed compute(const TouchSample& sample, Point contentPosition) const;
 
@@ -33,6 +35,7 @@ class StrokeBuilder final {
   TouchSample _last;
   Point _lastPosition;
   float _pressure = 0;
+  float _nib = 0.5f;
 };
 
 } // namespace sketch

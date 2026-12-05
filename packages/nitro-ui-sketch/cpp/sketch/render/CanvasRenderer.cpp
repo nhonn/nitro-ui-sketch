@@ -271,7 +271,11 @@ void CanvasRenderer::render(const std::shared_ptr<tgfx::Window>& window, const F
     canvas->resetMatrix();
   }
   if (frame.liveActive && !frame.livePoints.empty()) {
-    canvas->saveLayerAlpha(inkAlpha(frame.liveInk) * toColor(frame.liveInk.color).alpha);
+    tgfx::Paint layerPaint;
+    layerPaint.setAlpha(inkAlpha(frame.liveInk) * toColor(frame.liveInk.color).alpha);
+    // One filter over the whole live stroke, so incremental spans blur without seams.
+    layerPaint.setImageFilter(inkFilter(frame.liveInk, view.getMaxScale()));
+    canvas->saveLayer(&layerPaint);
     if (_live != nullptr && _liveHasContent) {
       canvas->drawImage(_live->makeImageSnapshot());
     }

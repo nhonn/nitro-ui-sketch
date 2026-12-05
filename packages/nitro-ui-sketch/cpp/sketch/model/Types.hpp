@@ -44,7 +44,17 @@ struct Rect {
   }
 };
 
-enum class InkType : uint8_t { Pen = 0, Marker = 1, Pencil = 2 };
+enum class InkType : uint8_t {
+  Pen = 0,
+  Marker = 1,
+  Pencil = 2,
+  Monoline = 3,
+  FountainPen = 4,
+  Watercolor = 5,
+  Crayon = 6,
+};
+/** Highest `InkType` value; serialized types above it are invalid. */
+inline constexpr InkType kLastInkType = InkType::Crayon;
 
 struct Ink {
   InkType type = InkType::Pen;

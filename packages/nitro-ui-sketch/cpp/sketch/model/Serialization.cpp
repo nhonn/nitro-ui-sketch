@@ -118,7 +118,7 @@ StrokeList deserialize(const uint8_t* data, size_t size) {
   for (uint32_t s = 0; s < strokeCount; ++s) {
     const uint8_t type = reader.u8();
     reader.skip(3);
-    if (type > 2) {
+    if (type > static_cast<uint8_t>(kLastInkType)) {
       throw std::invalid_argument("nitro-ui-sketch: drawing data is truncated");
     }
     Ink ink{static_cast<InkType>(type), reader.u32(), 0};

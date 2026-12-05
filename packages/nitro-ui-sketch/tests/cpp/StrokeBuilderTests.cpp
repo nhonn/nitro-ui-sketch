@@ -19,8 +19,19 @@ float finalSize(Ink ink, float speed) {
   return builder.points().back().size;
 }
 
-float pencilSize(float altitude) {
-  StrokeBuilder builder(Ink{InkType::Pencil, 0x000000FF, 4});
+/** Finger samples moving 4 points per sample along (dx, dy); returns the last point's size. */
+float finalSizeAlong(Ink ink, float dx, float dy) {
+  StrokeBuilder builder(ink);
+  for (int i = 0; i < 30; ++i) {
+    const float x = static_cast<float>(i) * dx * 4;
+    const float y = static_cast<float>(i) * dy * 4;
+    builder.add(TouchSample{x, y, i * 0.008, -1, std::numbers::pi_v<float> / 2, 0, false}, {x, y});
+  }
+  return builder.points().back().size;
+}
+
+float tiltedSize(InkType type, float altitude) {
+  StrokeBuilder builder(Ink{type, 0x000000FF, 4});
   builder.add(TouchSample{0, 0, 0, 0.5f, altitude, 0, true}, {0, 0});
   return builder.points().back().size;
 }
@@ -35,7 +46,23 @@ void strokeBuilderTests() {
   CHECK(finalSize(marker, 3000) == 6);
   CHECK(finalSize(marker, 100) == 6);
 
-  CHECK(pencilSize(std::numbers::pi_v<float> / 6) > pencilSize(std::numbers::pi_v<float> / 2));
+  const Ink monoline{InkType::Monoline, 0x000000FF, 3};
+  CHECK(finalSize(monoline, 3000) == 3);
+  CHECK(finalSize(monoline, 100) == 3);
+
+  // The nib edge runs up and to the right: strokes down and to the right are broad, up and to the right hairlines.
+  const Ink fountainPen{InkType::FountainPen, 0x000000FF, 6};
+  const float across = finalSizeAlong(fountainPen, 1, 1);
+  const float along = finalSizeAlong(fountainPen, 1, -1);
+  CHECK(across > 3 * along);
+  CHECK(across > 6);
+  CHECK(along < 3);
+
+  constexpr float steep = std::numbers::pi_v<float> / 2;
+  constexpr float tilted = std::numbers::pi_v<float> / 6;
+  CHECK(tiltedSize(InkType::Pencil, tilted) > tiltedSize(InkType::Pencil, steep));
+  CHECK(tiltedSize(InkType::Crayon, tilted) > tiltedSize(InkType::Crayon, steep));
+  CHECK(tiltedSize(InkType::Watercolor, tilted) == tiltedSize(InkType::Watercolor, steep));
 
   StrokeBuilder builder(pen);
   CHECK(builder.add(TouchSample{0, 0, 0, -1, 1.5f, 0, false}, {0, 0}));

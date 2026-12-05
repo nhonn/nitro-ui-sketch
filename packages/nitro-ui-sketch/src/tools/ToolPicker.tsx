@@ -87,7 +87,7 @@ export interface ToolPickerProps {
 /**
  * A PencilKit-style tool palette: undo and redo, drawn instruments that rise when selected, a ruler toggle,
  * colour swatches, and a rainbow button that opens hue, saturation, brightness and opacity sliders for any colour.
- * Tapping the selected pen, marker, pencil or eraser opens a card above the bar with its widths and eraser modes.
+ * Tapping the selected ink instrument or eraser opens a card above the bar with its widths and eraser modes.
  * Each instrument remembers its own colour and width while another one is active.
  * The bar comes in three densities (see {@linkcode ToolPickerDensity}) and shows only the
  * {@linkcode ToolPickerProps.items} you pass, each as its own control.

@@ -1,9 +1,11 @@
 #include "sketch/render/StrokePainter.hpp"
 
 #include "tgfx/core/Canvas.h"
+#include "tgfx/core/ColorFilter.h"
 #include "tgfx/core/MaskFilter.h"
 #include "tgfx/core/Shader.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace sketch {
@@ -48,6 +50,36 @@ void addHull(tgfx::Path& path, const Disc& a, const Disc& b) {
   path.close();
 }
 
+/** Keeps colour and maps alpha to `scale * alpha + offset`, clamped. */
+std::shared_ptr<tgfx::ColorFilter> alphaRamp(float scale, float offset) {
+  return tgfx::ColorFilter::Matrix({1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, scale, offset});
+}
+
+/** Coverage texture in content space: paper grain for pencil and crayon, pigment blooms for watercolour. */
+std::shared_ptr<tgfx::MaskFilter> inkTexture(InkType type) {
+  switch (type) {
+    case InkType::Pencil:
+      return tgfx::MaskFilter::MakeShader(tgfx::Shader::MakeFractalNoise(0.9f, 0.9f, 2, 7.0f));
+    case InkType::Crayon: {
+      // Wax skips the paper's low points: a steep ramp leaves speckled gaps in otherwise solid colour.
+      auto grain = tgfx::Shader::MakeFractalNoise(0.6f, 0.6f, 3, 11.0f)->makeWithColorFilter(alphaRamp(4, -1.2f));
+      return tgfx::MaskFilter::MakeShader(std::move(grain));
+    }
+    case InkType::Watercolor: {
+      // Inverted, so the wash stays near full coverage with broad lighter blooms where pigment thins out.
+      auto blooms =
+          tgfx::Shader::MakeFractalNoise(0.04f, 0.04f, 3, 3.0f)->makeWithColorFilter(alphaRamp(0.9f, -0.3f));
+      return tgfx::MaskFilter::MakeShader(std::move(blooms), true);
+    }
+    case InkType::Pen:
+    case InkType::Marker:
+    case InkType::Monoline:
+    case InkType::FountainPen:
+      return nullptr;
+  }
+  return nullptr;
+}
+
 } // namespace
 
 tgfx::Color toColor(uint32_t rgba, float alphaFactor) {
@@ -75,11 +107,17 @@ tgfx::Path outlinePath(std::span<const Disc> discs) {
 float inkAlpha(const Ink& ink) {
   switch (ink.type) {
     case InkType::Pen:
+    case InkType::Monoline:
+    case InkType::FountainPen:
       return 1;
     case InkType::Marker:
       return 0.5f;
     case InkType::Pencil:
       return 0.85f;
+    case InkType::Watercolor:
+      return 0.4f;
+    case InkType::Crayon:
+      return 0.9f;
   }
   return 1;
 }
@@ -93,16 +131,28 @@ tgfx::Paint inkPaint(const Ink& ink, PaintTarget target, bool opaqueCoverage) {
     color.alpha = 1;
   }
   paint.setColor(color);
-  if (ink.type == InkType::Pencil && target == PaintTarget::Raster) {
-    paint.setMaskFilter(tgfx::MaskFilter::MakeShader(tgfx::Shader::MakeFractalNoise(0.9f, 0.9f, 2, 7.0f)));
+  if (target == PaintTarget::Raster) {
+    paint.setMaskFilter(inkTexture(ink.type));
   }
   return paint;
+}
+
+std::shared_ptr<tgfx::ImageFilter> inkFilter(const Ink& ink, float deviceScale) {
+  if (ink.type != InkType::Watercolor) {
+    return nullptr;
+  }
+  const float sigma = std::max(0.5f, 0.08f * ink.width) * deviceScale;
+  return tgfx::ImageFilter::Blur(sigma, sigma);
 }
 
 void drawStroke(tgfx::Canvas* canvas, const Stroke& stroke, PaintTarget target) {
   const auto& points = stroke.points();
   const auto discs = centerline(points, 0, points.size() - 1);
-  canvas->drawPath(outlinePath(discs), inkPaint(stroke.ink(), target, false));
+  tgfx::Paint paint = inkPaint(stroke.ink(), target, false);
+  if (target == PaintTarget::Raster) {
+    paint.setImageFilter(inkFilter(stroke.ink(), canvas->getMatrix().getMaxScale()));
+  }
+  canvas->drawPath(outlinePath(discs), paint);
 }
 
 } // namespace sketch

@@ -12,6 +12,14 @@ export interface InstrumentWidths {
   marker: readonly number[]
   /** Pencil widths. */
   pencil: readonly number[]
+  /** Monoline widths. */
+  monoline: readonly number[]
+  /** Fountain pen widths. */
+  fountainPen: readonly number[]
+  /** Watercolor widths. */
+  watercolor: readonly number[]
+  /** Crayon widths. */
+  crayon: readonly number[]
   /** Pixel eraser diameters. */
   eraser: readonly number[]
 }
@@ -21,5 +29,9 @@ export const defaultInstrumentWidths = {
   pen: [1, 2, 4, 7, 12],
   marker: [8, 14, 20, 28, 36],
   pencil: [1, 2, 3, 5, 8],
+  monoline: [1, 2, 3, 5, 8],
+  fountainPen: [2, 4, 6, 9, 14],
+  watercolor: [10, 18, 28, 40, 56],
+  crayon: [4, 7, 10, 15, 22],
   eraser: [8, 16, 28, 44, 64],
 } as const satisfies InstrumentWidths

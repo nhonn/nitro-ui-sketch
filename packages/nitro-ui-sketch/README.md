@@ -1,6 +1,6 @@
 # nitro-ui-sketch
 
-PencilKit-style ink canvas for [NitroUI](https://nitro-ui.com) apps on iOS and Android: pressure- and tilt-sensitive pen, marker and pencil inks, stroke and pixel erasers, lasso selection, a ruler, zoom, undo, and PNG/JPEG/SVG/PDF export. One C++ ink engine renders with [tgfx](https://github.com/Tencent/tgfx) (Metal on iOS, OpenGL ES on Android); touches never cross into JavaScript.
+PencilKit-style ink canvas for [NitroUI](https://nitro-ui.com) apps on iOS and Android: pressure- and tilt-sensitive pen, monoline, fountain pen, marker, pencil, crayon and watercolor inks, stroke and pixel erasers, lasso selection, a ruler, zoom, undo, and PNG/JPEG/SVG/PDF export. One C++ ink engine renders with [tgfx](https://github.com/Tencent/tgfx) (Metal on iOS, OpenGL ES on Android); touches never cross into JavaScript.
 
 ## Install
 
@@ -46,6 +46,20 @@ export function Notes() {
 
 Colours are `0xRRGGBBAA` numbers; sizes and positions are content points.
 
+## Inks
+
+| Ink           | Behaviour                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| `pen`         | Opaque; width follows pressure (or speed with a finger).                                                 |
+| `monoline`    | Opaque, constant width; ignores pressure and speed.                                                      |
+| `fountainPen` | Opaque, with a 45° broad nib: broad across the nib, a hairline along it; pressure adds weight.           |
+| `marker`      | Translucent highlighter of constant width.                                                               |
+| `pencil`      | Grainy; widens with stylus tilt.                                                                         |
+| `crayon`      | Waxy with paper-grain gaps; widens with stylus tilt.                                                     |
+| `watercolor`  | Translucent wash with soft edges and pigment blooms; overlapping strokes darken. Width follows pressure. |
+
+SVG and PDF exports draw pencil, crayon and watercolor strokes flat, without their texture and soft edges.
+
 ## Ruler
 
 `rulerActive` shows a ruler over the canvas, as in PencilKit. Ink strokes that start on it or within 24 points of an edge are drawn straight along that edge. Drag it with one finger and turn it with two, in either drawing policy; it rests on multiples of 45° and shows its angle. A stylus on the ruler draws along its nearer edge. The ruler stays in place on screen while the canvas scrolls and zooms, and is never exported.
@@ -60,9 +74,9 @@ const [rulerActive, setRulerActive] = useState(false)
 
 ## Tool picker
 
-`ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, marker, pencil, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width and opacity, or the eraser mode. Tap the rainbow button after the swatches to pick any colour: on iOS it opens the system colour picker (grid, spectrum, sliders, eyedropper and opacity), on Android hue, saturation, brightness and opacity sliders. It shows the current colour when that is not a swatch. Each instrument remembers its own colour and width.
+`ToolPicker` is a PencilKit-style palette: undo and redo, drawn pen, monoline, fountain pen, marker, pencil, crayon, watercolor brush, eraser and lasso that rise when selected, and colour swatches. Tap the selected instrument to choose its width and opacity, or the eraser mode. Tap the rainbow button after the swatches to pick any colour: on iOS it opens the system colour picker (grid, spectrum, sliders, eyedropper and opacity), on Android hue, saturation, brightness and opacity sliders. It shows the current colour when that is not a swatch. Each instrument remembers its own colour and width.
 
-`items` picks what the bar shows, in order, each as its own control in one row: any of `'undo'`, `'redo'`, `'pen'`, `'marker'`, `'pencil'`, `'eraser'`, `'lasso'`, `'ruler'`, `'swatches'` and `'colorPicker'` (default `defaultToolPickerItems`, all of them). Undo and redo need `drawing`; the ruler needs `onRulerActiveChange`. Without `'colorPicker'` the swatches stay in the bar at every density. To place undo and redo elsewhere, leave them out and use `UndoRedoControls`, the same buttons on a matching panel.
+`items` picks what the bar shows, in order, each as its own control in one row: any of `'undo'`, `'redo'`, `'pen'`, `'monoline'`, `'fountainPen'`, `'marker'`, `'pencil'`, `'crayon'`, `'watercolor'`, `'eraser'`, `'lasso'`, `'ruler'`, `'swatches'` and `'colorPicker'` (default `defaultToolPickerItems`, all of them). Undo and redo need `drawing`; the ruler needs `onRulerActiveChange`. Without `'colorPicker'` the swatches stay in the bar at every density. To place undo and redo elsewhere, leave them out and use `UndoRedoControls`, the same buttons on a matching panel.
 
 `density` sizes the bar: `'compact'` (short and tight, swatches move into the colour card so the bar fits a phone), `'comfortable'` or `'spacious'` (taller, larger swatches and buttons). It defaults to `'compact'` in windows narrower than 500 points and `'comfortable'` otherwise.
 
@@ -101,7 +115,7 @@ The parts are exported for custom layouts: `InstrumentButton`, `RulerButton`, `C
 | Symbol               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `<SketchCanvas>`     | The canvas. Props: `tool`, `drawing`, `drawingPolicy` (`'anyInput'` \| `'stylusOnly'`), `minimumZoom`, `maximumZoom` (default 1: no zoom), `contentSize`, `rulerActive` (default `false`), `onDrawingChange`, `onSelectionChange`, `onViewportChange`, `ref` (a `CanvasController`), plus NitroUI `layout` and `style`.                                                                                                                    |
-| `Tool`               | `{ type: 'ink', ink: 'pen' \| 'marker' \| 'pencil', color, width }`, `{ type: 'eraser', mode: 'stroke' \| 'pixel', width }` or `{ type: 'lasso' }`.                                                                                                                                                                                                                                                                                        |
+| `Tool`               | `{ type: 'ink', ink, color, width }` with `ink` one of `'pen'`, `'monoline'`, `'fountainPen'`, `'marker'`, `'pencil'`, `'crayon'`, `'watercolor'` (see [Inks](#inks)); `{ type: 'eraser', mode: 'stroke' \| 'pixel', width }`; or `{ type: 'lasso' }`.                                                                                                                                                                                     |
 | `Drawing`            | `new Drawing()`, `Drawing.fromData(data)`, `strokeCount`, `bounds`, `canUndo`, `canRedo`, `getStrokes()`, `addStroke(ink, points)`, `removeStroke(stroke)`, `clear()`, `undo()`, `redo()` (100 steps), `copy()`, `toData()`, `toImage({ format, quality, scale, rect?, backgroundColor? })`, `toSvg({ rect?, backgroundColor? })`, `toPdf(...)`, `addOnChangeListener(listener)`.                                                          |
 | `Stroke`             | Immutable: `id`, `ink`, `bounds`, `pointCount`, `getPoints()`.                                                                                                                                                                                                                                                                                                                                                                             |
 | `<ToolPicker>`       | Props: `tool`, `onToolChange`, `items` (`ToolPickerItem[]`, default `defaultToolPickerItems`), `drawing` (for undo/redo), `rulerActive` and `onRulerActiveChange` (for the ruler), `colors` (default `defaultPaletteColors`), `density` (`ToolPickerDensity`), `widths` (default `defaultInstrumentWidths`), `labels` (default `defaultToolPickerLabels`), `theme` (`ToolPickerTheme`, presets `toolPickerThemes`), `accessory`, `layout`. |

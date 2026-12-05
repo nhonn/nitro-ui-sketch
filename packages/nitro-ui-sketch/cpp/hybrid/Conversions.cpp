@@ -26,6 +26,18 @@ sketch::Ink toSketch(const Ink& ink) {
     case InkType::PENCIL:
       type = sketch::InkType::Pencil;
       break;
+    case InkType::MONOLINE:
+      type = sketch::InkType::Monoline;
+      break;
+    case InkType::FOUNTAINPEN:
+      type = sketch::InkType::FountainPen;
+      break;
+    case InkType::WATERCOLOR:
+      type = sketch::InkType::Watercolor;
+      break;
+    case InkType::CRAYON:
+      type = sketch::InkType::Crayon;
+      break;
   }
   return sketch::Ink{type, toSketchColor(ink.color), static_cast<float>(ink.width)};
 }
@@ -41,6 +53,18 @@ Ink fromSketch(const sketch::Ink& ink) {
       break;
     case sketch::InkType::Pencil:
       type = InkType::PENCIL;
+      break;
+    case sketch::InkType::Monoline:
+      type = InkType::MONOLINE;
+      break;
+    case sketch::InkType::FountainPen:
+      type = InkType::FOUNTAINPEN;
+      break;
+    case sketch::InkType::Watercolor:
+      type = InkType::WATERCOLOR;
+      break;
+    case sketch::InkType::Crayon:
+      type = InkType::CRAYON;
       break;
   }
   return Ink(type, static_cast<double>(ink.color), static_cast<double>(ink.width));

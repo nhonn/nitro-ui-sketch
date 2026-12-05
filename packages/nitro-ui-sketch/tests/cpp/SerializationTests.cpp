@@ -24,12 +24,17 @@ bool sameBits(float a, float b) {
 } // namespace
 
 void serializationTests() {
-  const StrokeList strokes{sample(InkType::Pen, 0), sample(InkType::Marker, 10), sample(InkType::Pencil, 20)};
+  StrokeList strokes;
+  for (uint8_t type = 0; type <= static_cast<uint8_t>(kLastInkType); ++type) {
+    strokes.push_back(sample(static_cast<InkType>(type), 10.0f * type));
+  }
+  const size_t count = strokes.size();
+  CHECK(count == 7);
   const auto bytes = serialize(strokes);
-  CHECK(bytes.size() == 12 + 3 * (16 + 5 * 28));
+  CHECK(bytes.size() == 12 + count * (16 + 5 * 28));
   const StrokeList restored = deserialize(bytes.data(), bytes.size());
-  CHECK(restored.size() == 3);
-  bool exact = restored.size() == 3;
+  CHECK(restored.size() == count);
+  bool exact = restored.size() == count;
   for (size_t s = 0; exact && s < strokes.size(); ++s) {
     const Stroke& a = *strokes[s];
     const Stroke& b = *restored[s];
@@ -56,7 +61,12 @@ void serializationTests() {
 
   auto withTrailing = bytes;
   withTrailing.push_back(0xAB);
-  CHECK(deserialize(withTrailing.data(), withTrailing.size()).size() == 3);
+  CHECK(deserialize(withTrailing.data(), withTrailing.size()).size() == count);
+
+  // The first stroke's type byte follows the 12-byte header.
+  auto unknownInk = bytes;
+  unknownInk[12] = static_cast<uint8_t>(kLastInkType) + 1;
+  CHECK_THROWS(deserialize(unknownInk.data(), unknownInk.size()), "drawing data is truncated");
 
   CHECK(serialize({}).size() == 12);
 }

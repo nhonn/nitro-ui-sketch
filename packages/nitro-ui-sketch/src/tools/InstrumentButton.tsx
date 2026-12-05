@@ -27,7 +27,8 @@ export interface InstrumentButtonProps {
 }
 
 /**
- * A drawn pen, marker, pencil, eraser or lasso, as in {@linkcode ToolPicker}.
+ * A drawn ink instrument (pen, monoline, fountain pen, marker, pencil, crayon or watercolour brush), eraser or lasso,
+ * as in {@linkcode ToolPicker}.
  * It is {@linkcode instrumentButtonWidth} points wide and taller than it looks:
  * place it in a container with a fixed height and `overflow: 'hidden'` so the barrel ends at the container's edge.
  */
@@ -132,6 +133,14 @@ function drawInk(ink: InkType, props: InkGlyphProps): ReactElement {
       return <Marker {...props} />
     case 'pencil':
       return <Pencil {...props} />
+    case 'monoline':
+      return <Monoline {...props} />
+    case 'fountainPen':
+      return <FountainPen {...props} />
+    case 'watercolor':
+      return <WatercolorBrush {...props} />
+    case 'crayon':
+      return <Crayon {...props} />
   }
 }
 
@@ -271,6 +280,85 @@ function Pencil({ color, width, theme }: InkGlyphProps): ReactElement {
       <Barrel theme={theme}>
         <View
           layout={{ alignSelf: 'stretch', height: 2, marginTop: 6 }}
+          style={{ background: color }}
+        />
+        <WidthLabel width={width} theme={theme} />
+      </Barrel>
+    </>
+  )
+}
+
+/** A fineliner: an ink-coloured needle tip on a plain cone. */
+function Monoline({ color, width, theme }: InkGlyphProps): ReactElement {
+  return (
+    <>
+      <View layout={{ width: 2, height: 8 }} style={{ background: color }} />
+      <Cone base={barrel} height={24} fill={coneFill(theme)} />
+      <Barrel theme={theme}>
+        <View
+          layout={{ alignSelf: 'stretch', height: 3, marginTop: 6 }}
+          style={{ background: color }}
+        />
+        <WidthLabel width={width} theme={theme} />
+      </Barrel>
+    </>
+  )
+}
+
+/** An ink-coloured nib with a slit, a grip section, and the barrel. */
+function FountainPen({ color, width, theme }: InkGlyphProps): ReactElement {
+  return (
+    <>
+      <View layout={{ width: 14, height: 22 }}>
+        <Cone base={14} height={22} fill={color} />
+        <View
+          layout={{ position: 'absolute', left: 6.5, top: 9, width: 1, height: 13 }}
+          style={{ background: theme.barrel }}
+        />
+      </View>
+      <View layout={{ width: 16, height: 10 }} style={{ background: barrelFill(theme) }} />
+      <Barrel theme={theme}>
+        <View
+          layout={{ alignSelf: 'stretch', height: 3, marginTop: 6 }}
+          style={{ background: color }}
+        />
+        <WidthLabel width={width} theme={theme} />
+      </Barrel>
+    </>
+  )
+}
+
+/** A round brush: ink-coloured bristles, a ferrule, and a slim handle. */
+function WatercolorBrush({ color, width, theme }: InkGlyphProps): ReactElement {
+  return (
+    <>
+      <Cone base={10} height={14} fill={color} />
+      <View layout={{ width: 10, height: 10 }} style={{ background: color }} />
+      <View layout={{ width: 12, height: 12 }} style={{ background: barrelFill(theme) }} />
+      <Barrel theme={theme} width={16}>
+        <WidthLabel width={width} theme={theme} />
+      </Barrel>
+    </>
+  )
+}
+
+/** A worn, blunt crayon in the ink colour inside a paper wrapper. */
+function Crayon({ color, width, theme }: InkGlyphProps): ReactElement {
+  return (
+    <>
+      <View layout={{ width: barrel, height: 14, overflow: 'hidden' }}>
+        <View layout={{ position: 'absolute', left: 0, top: -5 }}>
+          <Cone base={barrel} height={19} fill={color} />
+        </View>
+      </View>
+      <View layout={{ width: barrel, height: 8 }} style={{ background: color }} />
+      <Barrel theme={theme}>
+        <View
+          layout={{ alignSelf: 'stretch', height: 2, marginTop: 6 }}
+          style={{ background: color }}
+        />
+        <View
+          layout={{ alignSelf: 'stretch', height: 2, marginTop: 3 }}
           style={{ background: color }}
         />
         <WidthLabel width={width} theme={theme} />

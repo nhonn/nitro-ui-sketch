@@ -6,7 +6,7 @@ All notable changes to `nitro-ui-sketch` are documented here. The format follows
 
 ### Added
 
-- `SketchCanvas`: low-latency ink canvas on iOS and Android with pen, marker and pencil inks (pressure, tilt, coalesced and predicted touches), stroke and pixel erasers, lasso selection (move, delete, duplicate, recolour), zoom and pan, and a drawing policy.
+- `SketchCanvas`: low-latency ink canvas on iOS and Android with pen, monoline, fountain pen, marker, pencil, crayon and watercolor inks (pressure, tilt, nib direction, coalesced and predicted touches), stroke and pixel erasers, lasso selection (move, delete, duplicate, recolour), zoom and pan, and a drawing policy.
 - `Drawing`: strokes with undo/redo, binary serialization, and PNG, JPEG, SVG and PDF export, usable without a canvas.
 - `CanvasController` and change, selection and viewport listeners.
 - `ToolPicker`: PencilKit-style palette with undo/redo, drawn instruments, colour swatches, a custom colour picker (the system colour picker on iOS; hue, saturation, brightness and opacity sliders on Android), and width, opacity and eraser-mode options, styled by a `ToolPickerTheme` (`toolPickerThemes`). `items` picks which controls the bar shows and in what order. Three densities (`compact`, `comfortable`, `spacious`; compact by default on phones, with the swatches in the colour card). It sits on Liquid Glass on iOS 26 and later. Its parts `InstrumentButton`, `ColorPalette`, `ColorPicker`, `StrokeWidthPicker`, `EraserModePicker`, `ToolPickerButton` and `UndoRedoControls` are exported for custom layouts.
