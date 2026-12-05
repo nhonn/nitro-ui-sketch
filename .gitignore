@@ -19,6 +19,9 @@ DerivedData/
 packages/*/android/build/
 coverage/
 *.log
+website/build/
+website/.docusaurus/
+website/.wrangler/
 
 # Editors
 .idea/

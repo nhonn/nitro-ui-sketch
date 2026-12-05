@@ -1,0 +1,12 @@
+// Cloudflare Workers static assets. Deploy with `bun run build && bunx wrangler deploy` from website/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nitro-ui-sketch-docs",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./build",
+    // Docusaurus with trailingSlash: false emits docs/page.html for /docs/page.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}
