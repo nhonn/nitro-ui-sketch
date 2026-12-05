@@ -1,0 +1,71 @@
+{
+  "name": "nitro-ui-sketch",
+  "version": "0.0.0",
+  "description": "PencilKit-style ink canvas for NitroUI: pressure-sensitive pens, erasers, lasso, zoom, undo and export on iOS and Android.",
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "ios",
+    "objc",
+    "cpp",
+    "vendor",
+    "android",
+    "nitro.json",
+    "Package.swift",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "specs": "bun run --bun nitrogen",
+    "typecheck": "tsc --noEmit",
+    "prepack": "test -f vendor/tgfx/ios/libtgfx.xcframework/Info.plist && test -f vendor/tgfx/android/arm64-v8a/libtgfx.a && test -f vendor/tgfx/android/x86_64/libtgfx.a"
+  },
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101"
+  },
+  "peerDependencies": {
+    "nitro-ui-renderer": ">=0.3.0",
+    "react": ">=19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "react": "19.3.0"
+  },
+  "keywords": [
+    "nitro-ui",
+    "nitro",
+    "nitro-modules",
+    "ios",
+    "android"
+  ],
+  "license": "MIT",
+  "author": "Noah Nguyen <noahnguyen078@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhonn/nitro-ui-sketch.git",
+    "directory": "packages/nitro-ui-sketch"
+  },
+  "homepage": "https://github.com/nhonn/nitro-ui-sketch#readme",
+  "bugs": {
+    "url": "https://github.com/nhonn/nitro-ui-sketch/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
