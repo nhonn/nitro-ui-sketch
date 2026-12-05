@@ -1,0 +1,35 @@
+{
+  "name": "nitro-ui-sketch",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "workspaces": [
+    "packages/*",
+    "example"
+  ],
+  "overrides": {
+    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101"
+  },
+  "scripts": {
+    "postinstall": "bun scripts/vendor-tgfx.ts && bun run specs",
+    "vendor:tgfx": "bun scripts/vendor-tgfx.ts",
+    "specs": "bun run --cwd packages/nitro-ui-sketch specs",
+    "typecheck": "bun run --cwd packages/nitro-ui-sketch typecheck && bun run --cwd example typecheck",
+    "test": "cd packages/nitro-ui-sketch && bun test --pass-with-no-tests",
+    "test:cpp": "bun scripts/test-cpp.ts",
+    "test:ios": "bun run --cwd example nitro-ui test --platform ios",
+    "test:android": "bun run --cwd example nitro-ui test --platform android",
+    "example": "bun run --cwd example",
+    "lint": "oxlint --deny-warnings",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "nitro-ui-tgfx": "0.4.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2"
+  }
+}
