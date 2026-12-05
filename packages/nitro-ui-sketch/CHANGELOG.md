@@ -4,6 +4,10 @@ All notable changes to `nitro-ui-sketch` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
+First release.
+
 ### Added
 
 - `SketchCanvas`: low-latency ink canvas on iOS and Android with pen, monoline, fountain pen, marker, pencil, crayon and watercolor inks (pressure, tilt, nib direction, coalesced and predicted touches), stroke and pixel erasers, lasso selection (move, delete, duplicate, recolour), zoom and pan, and a drawing policy.
@@ -14,4 +18,5 @@ All notable changes to `nitro-ui-sketch` are documented here. The format follows
 - Ruler, as in PencilKit: `SketchCanvas` `rulerActive` and `CanvasController.rulerActive` show a straightedge that ink strokes follow when started on or near an edge. Drag it with one finger, turn it with two; it rests on multiples of 45° and shows its angle. `ToolPicker` toggles it with its `'ruler'` item (`rulerActive`, `onRulerActiveChange`), drawn by the exported `RulerButton`.
 - `SketchCanvas` `onTouchDown` and `CanvasController.addOnTouchDownListener`, called when the canvas is first touched; `ToolPicker`'s `ref` (`ToolPickerHandle.dismissOptions()`) closes its options card, so a canvas touch can dismiss it as in PencilKit.
 
-[Unreleased]: https://github.com/nhonn/nitro-ui-sketch/commits/main
+[Unreleased]: https://github.com/nhonn/nitro-ui-sketch/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nhonn/nitro-ui-sketch/releases/tag/v0.1.0

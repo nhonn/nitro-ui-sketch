@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-sketch",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "PencilKit-style ink canvas for NitroUI: pressure-sensitive pens, erasers, lasso, zoom, undo and export on iOS and Android.",
   "type": "module",
   "module": "./src/index.ts",
@@ -35,7 +35,7 @@
     "prepack": "test -f vendor/tgfx/ios/libtgfx.xcframework/Info.plist && test -f vendor/tgfx/android/arm64-v8a/libtgfx.a && test -f vendor/tgfx/android/x86_64/libtgfx.a"
   },
   "dependencies": {
-    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101"
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
   },
   "peerDependencies": {
     "nitro-ui-renderer": ">=0.3.0",
@@ -44,7 +44,7 @@
   "devDependencies": {
     "@types/react": "19.3.0",
     "nitro-ui-renderer": "0.3.0",
-    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.3.0"
   },
   "keywords": [

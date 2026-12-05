@@ -8,10 +8,6 @@
     "packages/*",
     "example"
   ],
-  "overrides": {
-    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101",
-    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101"
-  },
   "scripts": {
     "postinstall": "bun scripts/vendor-tgfx.ts && bun run specs",
     "vendor:tgfx": "bun scripts/vendor-tgfx.ts",
