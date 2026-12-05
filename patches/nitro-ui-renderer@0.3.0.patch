@@ -1,0 +1,321 @@
+diff --git a/android/src/main/java/com/margelo/nitro/renderer/NitroScrollView.kt b/android/src/main/java/com/margelo/nitro/renderer/NitroScrollView.kt
+index c0cd1438449b6c3460ead3a2adf212c3b5d9ed24..7466dec776a106b794f19f7793056b3ce4895315 100644
+--- a/android/src/main/java/com/margelo/nitro/renderer/NitroScrollView.kt
++++ b/android/src/main/java/com/margelo/nitro/renderer/NitroScrollView.kt
+@@ -3,11 +3,108 @@ package com.margelo.nitro.renderer
+ import android.content.Context
+ import android.graphics.Canvas
+ import android.view.MotionEvent
+-import android.widget.ScrollView
++import android.view.VelocityTracker
++import android.view.View
++import android.view.ViewConfiguration
++import android.view.ViewGroup
++import android.widget.OverScroller
++import kotlin.math.abs
++import kotlin.math.roundToInt
+ 
+-class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
++/**
++ * Scrolls its single ScrollViewContent child along whichever axis the content overflows, like UIScrollView.
++ * Children keep their Yoga frames: this view only offsets them with scrollX and scrollY.
++ */
++class NitroScrollView(context: Context) :
++  ViewGroup(context, null, android.R.attr.scrollViewStyle), GestureHost {
+   override var observeTouch: ((MotionEvent) -> Unit)? = null
+ 
++  private val scroller = OverScroller(context)
++  private val touchSlop: Int
++  private val minimumFlingVelocity: Int
++  private val maximumFlingVelocity: Int
++  private var velocityTracker: VelocityTracker? = null
++  private var isDragging = false
++  private var activePointerId = MotionEvent.INVALID_POINTER_ID
++  private var lastX = 0
++  private var lastY = 0
++  private val scrollConsumed = IntArray(2)
++  private val scrollOffset = IntArray(2)
++  private var nestedOffsetX = 0
++  private var nestedOffsetY = 0
++
++  init {
++    val configuration = ViewConfiguration.get(context)
++    touchSlop = configuration.scaledTouchSlop
++    minimumFlingVelocity = configuration.scaledMinimumFlingVelocity
++    maximumFlingVelocity = configuration.scaledMaximumFlingVelocity
++    setWillNotDraw(false)
++    isVerticalScrollBarEnabled = true
++    isHorizontalScrollBarEnabled = true
++  }
++
++  private val content: View? get() = if (childCount == 0) null else getChildAt(0)
++  private val maxScrollX: Int get() = ((content?.width ?: 0) - width).coerceAtLeast(0)
++  private val maxScrollY: Int get() = ((content?.height ?: 0) - height).coerceAtLeast(0)
++  private val scrollAxes: Int
++    get() {
++      var axes = View.SCROLL_AXIS_NONE
++      if (maxScrollX > 0) axes = axes or View.SCROLL_AXIS_HORIZONTAL
++      if (maxScrollY > 0) axes = axes or View.SCROLL_AXIS_VERTICAL
++      return axes
++    }
++
++  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
++    val state = tag as ViewState
++    val density = resources.displayMetrics.density
++    val width =
++      if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED)
++        (state.layoutFrame.width * density).roundToInt()
++      else MeasureSpec.getSize(widthMeasureSpec)
++    val height =
++      if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED)
++        (state.layoutFrame.height * density).roundToInt()
++      else MeasureSpec.getSize(heightMeasureSpec)
++    setMeasuredDimension(width, height)
++    for (index in 0 until childCount) {
++      val child = getChildAt(index)
++      val childState = child.tag as ViewState
++      val childWidth = (childState.layoutFrame.width * childState.density).roundToInt().coerceAtLeast(0)
++      val childHeight = (childState.layoutFrame.height * childState.density).roundToInt().coerceAtLeast(0)
++      child.measure(
++        MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY),
++        MeasureSpec.makeMeasureSpec(childHeight, MeasureSpec.EXACTLY),
++      )
++    }
++  }
++
++  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
++    for (index in 0 until childCount) {
++      val child = getChildAt(index)
++      val state = child.tag as ViewState
++      val x = (state.layoutFrame.x * state.density).roundToInt()
++      val y = (state.layoutFrame.y * state.density).roundToInt()
++      child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
++    }
++    // Keep the offset in range when the content shrinks.
++    val x = scrollX.coerceIn(0, maxScrollX)
++    val y = scrollY.coerceIn(0, maxScrollY)
++    if (x != scrollX || y != scrollY) {
++      scroller.abortAnimation()
++      scrollTo(x, y)
++    }
++  }
++
++  override fun computeHorizontalScrollRange(): Int = maxOf(content?.width ?: 0, width)
++
++  override fun computeVerticalScrollRange(): Int = maxOf(content?.height ?: 0, height)
++
++  override fun computeScroll() {
++    if (!scroller.computeScrollOffset()) return
++    scrollTo(scroller.currX.coerceIn(0, maxScrollX), scroller.currY.coerceIn(0, maxScrollY))
++    postInvalidateOnAnimation()
++  }
++
+   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+     if (!isEnabled) return false
+     observeTouch?.invoke(event)
+@@ -15,6 +112,205 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
+     return handled || observeTouch != null
+   }
+ 
++  override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
++    if (event.actionMasked == MotionEvent.ACTION_MOVE && isDragging) return true
++    when (event.actionMasked) {
++      MotionEvent.ACTION_DOWN -> {
++        lastX = event.x.roundToInt()
++        lastY = event.y.roundToInt()
++        activePointerId = event.getPointerId(0)
++        trackVelocity(event, reset = true)
++        // A touch during a fling stops it and keeps the drag, as ScrollView does.
++        isDragging = !scroller.isFinished
++        if (isDragging) {
++          scroller.abortAnimation()
++          parent?.requestDisallowInterceptTouchEvent(true)
++        }
++        startNestedScroll(scrollAxes)
++      }
++      MotionEvent.ACTION_MOVE -> {
++        val index = event.findPointerIndex(activePointerId)
++        if (index != -1) {
++          val x = event.getX(index).roundToInt()
++          val y = event.getY(index).roundToInt()
++          if (passesSlop(lastX - x, lastY - y)) {
++            beginDrag(x, y)
++          }
++          trackVelocity(event, reset = false)
++        }
++      }
++      MotionEvent.ACTION_POINTER_UP -> onSecondaryPointerUp(event)
++      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
++        isDragging = false
++        activePointerId = MotionEvent.INVALID_POINTER_ID
++        recycleVelocityTracker()
++        stopNestedScroll()
++      }
++    }
++    return isDragging
++  }
++
++  override fun onTouchEvent(event: MotionEvent): Boolean {
++    if (content == null) return observeTouch != null
++    val action = event.actionMasked
++    if (action == MotionEvent.ACTION_DOWN) {
++      nestedOffsetX = 0
++      nestedOffsetY = 0
++    }
++    // Velocity is measured in window space, so undo any shift a nested-scrolling parent made.
++    val velocityEvent = MotionEvent.obtain(event)
++    velocityEvent.offsetLocation(nestedOffsetX.toFloat(), nestedOffsetY.toFloat())
++    when (action) {
++      MotionEvent.ACTION_DOWN -> {
++        if (!scroller.isFinished) {
++          scroller.abortAnimation()
++          isDragging = true
++          parent?.requestDisallowInterceptTouchEvent(true)
++        }
++        lastX = event.x.roundToInt()
++        lastY = event.y.roundToInt()
++        activePointerId = event.getPointerId(0)
++        startNestedScroll(scrollAxes)
++      }
++      MotionEvent.ACTION_MOVE -> {
++        val index = event.findPointerIndex(activePointerId)
++        if (index != -1) {
++          val x = event.getX(index).roundToInt()
++          val y = event.getY(index).roundToInt()
++          if (!isDragging && passesSlop(lastX - x, lastY - y)) {
++            beginDrag(x, y)
++          }
++          if (isDragging) {
++            drag(lastX - x, lastY - y, velocityEvent)
++            lastX = x - scrollOffset[0]
++            lastY = y - scrollOffset[1]
++          }
++        }
++      }
++      MotionEvent.ACTION_POINTER_DOWN -> {
++        val index = event.actionIndex
++        lastX = event.getX(index).roundToInt()
++        lastY = event.getY(index).roundToInt()
++        activePointerId = event.getPointerId(index)
++      }
++      MotionEvent.ACTION_POINTER_UP -> onSecondaryPointerUp(event)
++      MotionEvent.ACTION_UP -> {
++        if (isDragging) {
++          trackVelocity(velocityEvent, reset = false)
++          val tracker = velocityTracker
++          if (tracker != null) {
++            tracker.computeCurrentVelocity(1000, maximumFlingVelocity.toFloat())
++            val velocityX = if (maxScrollX > 0) -tracker.getXVelocity(activePointerId) else 0f
++            val velocityY = if (maxScrollY > 0) -tracker.getYVelocity(activePointerId) else 0f
++            if (abs(velocityX) > minimumFlingVelocity || abs(velocityY) > minimumFlingVelocity) {
++              fling(velocityX, velocityY)
++            }
++          }
++        }
++        endDrag()
++      }
++      MotionEvent.ACTION_CANCEL -> endDrag()
++    }
++    if (action != MotionEvent.ACTION_UP) trackVelocity(velocityEvent, reset = action == MotionEvent.ACTION_DOWN)
++    velocityEvent.recycle()
++    return true
++  }
++
++  override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
++    if (disallowIntercept) recycleVelocityTracker()
++    super.requestDisallowInterceptTouchEvent(disallowIntercept)
++  }
++
++  /** Whether a move of `dx`, `dy` pixels starts a drag: past the slop, mostly along an axis that scrolls. */
++  private fun passesSlop(dx: Int, dy: Int): Boolean {
++    val horizontal = maxScrollX > 0 && abs(dx) > touchSlop && abs(dx) > abs(dy)
++    val vertical = maxScrollY > 0 && abs(dy) > touchSlop && abs(dy) >= abs(dx)
++    return horizontal || vertical
++  }
++
++  private fun beginDrag(x: Int, y: Int) {
++    isDragging = true
++    lastX = x
++    lastY = y
++    nestedOffsetX = 0
++    nestedOffsetY = 0
++    parent?.requestDisallowInterceptTouchEvent(true)
++  }
++
++  /**
++   * Scrolls by `dx`, `dy` pixels, letting a nested-scrolling parent consume its share first and the remainder after.
++   * Leaves in [scrollOffset] how far those parents moved this view in the window.
++   */
++  private fun drag(dx: Int, dy: Int, velocityEvent: MotionEvent) {
++    var deltaX = if (maxScrollX > 0) dx else 0
++    var deltaY = if (maxScrollY > 0) dy else 0
++    var shiftX = 0
++    var shiftY = 0
++    if (dispatchNestedPreScroll(deltaX, deltaY, scrollConsumed, scrollOffset)) {
++      deltaX -= scrollConsumed[0]
++      deltaY -= scrollConsumed[1]
++      shiftX += scrollOffset[0]
++      shiftY += scrollOffset[1]
++    }
++    val oldX = scrollX
++    val oldY = scrollY
++    scrollTo((oldX + deltaX).coerceIn(0, maxScrollX), (oldY + deltaY).coerceIn(0, maxScrollY))
++    val scrolledX = scrollX - oldX
++    val scrolledY = scrollY - oldY
++    if (dispatchNestedScroll(scrolledX, scrolledY, deltaX - scrolledX, deltaY - scrolledY, scrollOffset)) {
++      shiftX += scrollOffset[0]
++      shiftY += scrollOffset[1]
++    }
++    velocityEvent.offsetLocation(shiftX.toFloat(), shiftY.toFloat())
++    nestedOffsetX += shiftX
++    nestedOffsetY += shiftY
++    scrollOffset[0] = shiftX
++    scrollOffset[1] = shiftY
++  }
++
++  private fun fling(velocityX: Float, velocityY: Float) {
++    if (dispatchNestedPreFling(velocityX, velocityY)) return
++    val canScroll =
++      (velocityX < 0 && scrollX > 0) || (velocityX > 0 && scrollX < maxScrollX) ||
++        (velocityY < 0 && scrollY > 0) || (velocityY > 0 && scrollY < maxScrollY)
++    dispatchNestedFling(velocityX, velocityY, canScroll)
++    if (!canScroll) return
++    scroller.fling(
++      scrollX, scrollY,
++      velocityX.roundToInt(), velocityY.roundToInt(),
++      0, maxScrollX, 0, maxScrollY,
++    )
++    postInvalidateOnAnimation()
++  }
++
++  private fun endDrag() {
++    isDragging = false
++    activePointerId = MotionEvent.INVALID_POINTER_ID
++    recycleVelocityTracker()
++    stopNestedScroll()
++  }
++
++  private fun onSecondaryPointerUp(event: MotionEvent) {
++    val index = event.actionIndex
++    if (event.getPointerId(index) != activePointerId) return
++    val next = if (index == 0) 1 else 0
++    lastX = event.getX(next).roundToInt()
++    lastY = event.getY(next).roundToInt()
++    activePointerId = event.getPointerId(next)
++    velocityTracker?.clear()
++  }
++
++  private fun trackVelocity(event: MotionEvent, reset: Boolean) {
++    val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
++    if (reset) tracker.clear()
++    tracker.addMovement(event)
++  }
++
++  private fun recycleVelocityTracker() {
++    velocityTracker?.recycle()
++    velocityTracker = null
++  }
++
+   // clipChildren only clips each child to its own bounds, so clip the content at this view's edge.
+   // The canvas is in scrolled content coordinates here.
+   override fun dispatchDraw(canvas: Canvas) {
