@@ -15,7 +15,7 @@ Requires `nitro-ui-renderer` 0.3.0 or later. Docs: [nitro-ui-sketch.otterspark.x
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`packages/nitro-ui-sketch`](packages/nitro-ui-sketch) | The published package: Nitro specs, the shared C++ ink engine (`cpp/`), the iOS Metal view (`objc/`, `ios/`), the Android view (`android/`) and the vendored tgfx binaries. See its [README](packages/nitro-ui-sketch/README.md). |
 | [`example`](example)                                   | A NitroUI drawing app with a toolbar, and the native harness tests.                                                                                                                                                               |
-| [`website`](website)                                   | The documentation site (Docusaurus), deployed to [nitro-ui-sketch.otterspark.xyz](https://nitro-ui-sketch.otterspark.xyz). Run it with `cd website && bun install && bun run start`.                                              |
+| [`website`](website)                                   | The documentation site (Astro Starlight), deployed to [nitro-ui-sketch.otterspark.xyz](https://nitro-ui-sketch.otterspark.xyz). Run it with `cd website && bun install && bun run dev`.                                           |
 
 ## Compared with PencilKit
 
