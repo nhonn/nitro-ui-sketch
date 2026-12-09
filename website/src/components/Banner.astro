@@ -1,0 +1,35 @@
+---
+// Site-wide release banner above the nav; a page's own `banner` frontmatter wins.
+const { banner } = Astro.locals.starlightRoute.entry.data
+---
+
+<div class="sl-banner" data-pagefind-ignore>
+  {
+    banner ? (
+      <Fragment set:html={banner.content} />
+    ) : (
+      <>
+        nitro-ui-sketch 0.1.0 is out. <a href="/docs/resources/changelog">Read the changelog</a>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .sl-banner {
+    padding: 10px var(--sl-nav-pad-x);
+    background: var(--ds-primary);
+    color: var(--ds-on-primary);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: var(--sl-line-height-headings);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sl-banner :global(a) {
+    margin-left: 8px;
+    color: var(--ds-on-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

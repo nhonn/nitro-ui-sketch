@@ -1,0 +1,200 @@
+---
+title: PencilKit-style ink canvas for NitroUI
+description: PencilKit-style ink canvas for NitroUI apps on iOS and Android.
+template: splash
+editUrl: false
+hero:
+  title: PencilKit-style ink for NitroUI.
+  tagline: Pressure- and tilt-sensitive inks, erasers, lasso, ruler, zoom, undo and PNG, JPEG, SVG and PDF export. One C++ ink engine on tgfx; touches never cross into JavaScript.
+  image:
+    file: ../../../public/img/logo.svg
+    alt: nitro-ui-sketch
+  actions:
+    - text: Get started
+      link: /docs/getting-started/quick-start
+      icon: right-arrow
+    - text: API reference
+      link: /docs/api/sketch-canvas
+      variant: minimal
+---
+
+{/* Every claim is backed by the package README, CHANGELOG or source. */}
+
+import { CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components'
+
+<p class="home-meta not-content">
+  <span class="home-badge">v0.1.0</span> iOS and Android · NitroUI 0.3
+</p>
+
+```sh
+bun add nitro-ui-sketch
+```
+
+## Everything a drawing app needs
+
+A canvas, a tool picker and a document model that also works headless.
+
+<div class="home-products not-content">
+  <a class="home-product coral" href="/docs/guides/inks-and-tools">
+    <span class="home-eyebrow">SketchCanvas</span>
+    <span class="home-product-title">Seven inks</span>
+    <span class="home-tagline">
+      Pen, monoline, fountain pen, marker, pencil, crayon and watercolor.
+    </span>
+    <span class="home-mark">Pressure</span>
+  </a>
+  <a class="home-product blue" href="/docs/guides/tool-picker">
+    <span class="home-eyebrow">ToolPicker</span>
+    <span class="home-product-title">A palette you can theme</span>
+    <span class="home-tagline">
+      Drawn instruments, swatches, widths and undo, on Liquid Glass on iOS 26.
+    </span>
+    <span class="home-mark">3 sizes</span>
+  </a>
+  <a class="home-product magenta" href="/docs/guides/save-and-export">
+    <span class="home-eyebrow">Drawing</span>
+    <span class="home-product-title">Export anywhere</span>
+    <span class="home-tagline">
+      PNG, JPEG, SVG and PDF, rendered off the JavaScript thread, with or without a canvas.
+    </span>
+    <span class="home-mark">4 formats</span>
+  </a>
+  <a class="home-product dark" href="/docs">
+    <span class="home-eyebrow">C++ · tgfx</span>
+    <span class="home-product-title">One ink engine</span>
+    <span class="home-tagline">Metal on iOS, OpenGL ES on Android. Touch input stays native.</span>
+    <span class="home-mark">Native</span>
+  </a>
+</div>
+
+## Built like PencilKit
+
+The tools people expect from a notes app, on both platforms.
+
+<CardGrid>
+  <LinkCard
+    title="Stroke and pixel erasers"
+    description="Remove whole strokes, or cut away only the parts you touch."
+    href="/docs/guides/inks-and-tools#erasers"
+  />
+  <LinkCard
+    title="Lasso selection"
+    description="Move, delete, duplicate and recolour strokes; select them from code too."
+    href="/docs/guides/selection"
+  />
+  <LinkCard
+    title="Ruler"
+    description="A straightedge that strokes follow, resting on multiples of 45°."
+    href="/docs/guides/ruler"
+  />
+  <LinkCard
+    title="Zoom and pan"
+    description="Pinch zoom within your limits over any content size."
+    href="/docs/guides/input-and-zoom"
+  />
+  <LinkCard
+    title="Undo and redo"
+    description="100 steps per drawing, with clear, delete and recolour as one step each."
+    href="/docs/api/drawing#undo"
+  />
+  <LinkCard
+    title="Stylus first"
+    description="Pressure, tilt and palm rejection, plus a stylus-only drawing policy."
+    href="/docs/guides/input-and-zoom#drawing-policy"
+  />
+  <LinkCard
+    title="Liquid Glass"
+    description="The picker sits on glass on iOS 26 and later, with solid fallbacks."
+    href="/docs/guides/theming"
+  />
+  <LinkCard
+    title="Save and load"
+    description="Serialize strokes to a compact binary format and restore them."
+    href="/docs/guides/save-and-export#save-and-load"
+  />
+</CardGrid>
+
+## A few props, a whole app
+
+Keep the tool and the drawing in state; the canvas and the picker do the rest. [Read the guides](/docs/guides/inks-and-tools).
+
+<Tabs>
+  <TabItem label="Canvas">
+    ```tsx
+    const [drawing] = useState(() => new Drawing())
+
+    <SketchCanvas
+      layout={{ flex: 1 }}
+      drawing={drawing}
+      tool={{ type: 'ink', ink: 'pen', color: 0x1e88e5ff, width: 4 }}
+      maximumZoom={8}
+      onDrawingChange={(d) => setCount(d.strokeCount)}
+    />
+    ```
+
+  </TabItem>
+  <TabItem label="Tool picker">
+    ```tsx
+    const [tool, setTool] = useState<Tool>(
+      { type: 'ink', ink: 'pen', color: 0x000000ff, width: 4 },
+    )
+
+    <SketchCanvas tool={tool} drawing={drawing} layout={{ flex: 1 }} />
+    <ToolPicker
+      tool={tool}
+      onToolChange={setTool}
+      drawing={drawing}
+      theme={{ ...toolPickerThemes.dark, cornerRadius: 24 }}
+    />
+    ```
+
+  </TabItem>
+  <TabItem label="Export">
+    ```tsx
+    const data = drawing.toData()
+    const restored = Drawing.fromData(data)
+
+    const png = await drawing.toImage({
+      format: 'png',
+      quality: 100,
+      scale: 2,
+    })
+    const svg = await drawing.toSvg({ backgroundColor: 0xffffffff })
+    const pdf = await drawing.toPdf({})
+    ```
+
+  </TabItem>
+</Tabs>
+
+{/* Counted from the source: InkType, defaultToolPickerItems, Drawing export methods, undo history. */}
+
+<div class="home-stats not-content">
+  <div>
+    <span class="home-stat-value">7</span>
+    <span class="home-stat-label">Inks</span>
+  </div>
+  <div>
+    <span class="home-stat-value">14</span>
+    <span class="home-stat-label">Tool picker items</span>
+  </div>
+  <div>
+    <span class="home-stat-value">4</span>
+    <span class="home-stat-label">Export formats</span>
+  </div>
+  <div>
+    <span class="home-stat-value">100</span>
+    <span class="home-stat-label">Undo steps</span>
+  </div>
+</div>
+
+<div class="home-promo not-content">
+  <div>
+    <p class="home-promo-title">Draw on iOS and Android today.</p>
+    <p class="home-promo-text">
+      Add the package, run nitro-ui prepare, and drop a SketchCanvas into your app.
+    </p>
+  </div>
+  <a class="home-promo-button" href="/docs/getting-started/installation">
+    Start the setup
+  </a>
+</div>

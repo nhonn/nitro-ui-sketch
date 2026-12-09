@@ -1,0 +1,467 @@
+/*
+ * MiniMax design language: stark white canvas, near-black pills, DM Sans everywhere,
+ * vibrant brand colors reserved for product cards. Tokens follow the MiniMax DESIGN.md
+ * (references/minimax-design.md). To switch design systems, remap the --ds-* tokens first.
+ * The site is light only (src/components/ThemeProvider.astro).
+ */
+
+:root {
+  /* Color tokens */
+  --ds-primary: #0a0a0a;
+  --ds-on-primary: #ffffff;
+  --ds-charcoal: #222222;
+  --ds-slate: #45515e;
+  --ds-steel: #5f5f5f;
+  --ds-stone: #8e8e93;
+  --ds-muted: #a8aab2;
+  --ds-canvas: #ffffff;
+  --ds-surface: #f7f8fa;
+  --ds-surface-soft: #f2f3f5;
+  --ds-hairline: #e5e7eb;
+  --ds-hairline-soft: #eaecf0;
+  --ds-coral: #ff5530;
+  --ds-magenta: #ea5ec1;
+  --ds-blue: #1456f0;
+  --ds-blue-deep: #1d4ed8;
+  --ds-blue-200: #bfdbfe;
+  --ds-success-text: #1ba673;
+  --ds-error: #d45656;
+
+  /* Radius tokens */
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 16px;
+  --ds-radius-xxxl: 24px;
+  --ds-radius-hero: 32px;
+  --ds-radius-full: 9999px;
+
+  --ds-font: 'DM Sans Variable', 'DM Sans', Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ds-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Starlight mapping */
+  --sl-font: var(--ds-font);
+  --sl-font-mono: var(--ds-mono);
+  --sl-nav-height: 4rem;
+  --sl-sidebar-width: 17rem;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: var(--ds-surface-soft);
+  --sl-color-accent: var(--ds-primary);
+  --sl-color-accent-high: var(--ds-primary);
+  --sl-color-white: var(--ds-primary);
+  --sl-color-gray-1: var(--ds-charcoal);
+  --sl-color-gray-2: var(--ds-slate);
+  --sl-color-gray-3: var(--ds-steel);
+  --sl-color-gray-4: var(--ds-stone);
+  --sl-color-gray-5: var(--ds-hairline);
+  --sl-color-gray-6: var(--ds-surface);
+  --sl-color-gray-7: var(--ds-surface-soft);
+  --sl-color-black: var(--ds-canvas);
+  --sl-color-text-accent: var(--ds-blue-deep);
+  --sl-color-hairline: var(--ds-hairline-soft);
+  --sl-color-hairline-light: var(--ds-hairline-soft);
+  --sl-color-hairline-shade: var(--ds-hairline);
+  --sl-color-bg-nav: rgba(255, 255, 255, 0.92);
+  --sl-color-bg-sidebar: var(--ds-canvas);
+  --sl-color-blue: var(--ds-blue-deep);
+  --sl-color-orange: var(--ds-coral);
+  --sl-color-red: var(--ds-error);
+  --sl-color-green: var(--ds-success-text);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ds-blue-200);
+  color: var(--ds-primary);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  backdrop-filter: saturate(180%) blur(12px);
+}
+
+.site-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--ds-primary);
+}
+
+.site-title img {
+  height: 28px;
+}
+
+header a[rel='me'] {
+  color: var(--ds-primary);
+}
+
+header a[rel='me']:hover {
+  color: var(--ds-steel);
+}
+
+/* ---------- Sidebar: groups render as small uppercase section labels ---------- */
+
+.sidebar-content a {
+  font-size: 14px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: var(--ds-surface);
+  color: var(--ds-primary);
+  font-weight: 500;
+}
+
+.sidebar-content details > summary .group-label > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ds-stone);
+}
+
+/* ---------- Content ---------- */
+
+.sl-markdown-content {
+  color: var(--ds-charcoal);
+}
+
+.content-panel h1 {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.sl-markdown-content h2 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.4px;
+}
+
+.sl-markdown-content h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sl-markdown-content a {
+  color: var(--ds-blue-deep);
+  text-underline-offset: 3px;
+}
+
+.sl-markdown-content :not(pre) > code {
+  border: none;
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-surface-soft);
+  color: var(--ds-primary);
+  font-weight: 500;
+}
+
+.sl-markdown-content a code {
+  color: var(--ds-blue-deep);
+}
+
+/* Code blocks */
+
+.expressive-code {
+  --ec-brdRad: var(--ds-radius-lg);
+  --ec-brdCol: var(--ds-hairline);
+  --ec-codeBg: var(--ds-surface);
+}
+
+/* Tables: flat data-table chrome */
+
+.sl-markdown-content table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sl-markdown-content th {
+  background: var(--ds-surface);
+  color: var(--ds-steel);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.sl-markdown-content td {
+  border: none;
+  border-bottom: 1px solid var(--ds-hairline-soft);
+  vertical-align: top;
+}
+
+.sl-markdown-content tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sl-markdown-content td:first-child code {
+  white-space: nowrap;
+}
+
+/* Asides: quiet cards */
+
+.starlight-aside {
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-charcoal);
+}
+
+.starlight-aside__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.starlight-aside--note .starlight-aside__title {
+  color: var(--ds-blue-deep);
+}
+
+.starlight-aside--tip .starlight-aside__title {
+  color: var(--ds-success-text);
+}
+
+.starlight-aside--caution .starlight-aside__title,
+.starlight-aside--danger .starlight-aside__title {
+  color: var(--ds-coral);
+}
+
+/* Pagination: recommendation tiles */
+
+.pagination-links a {
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: none;
+}
+
+.pagination-links a:hover {
+  border-color: var(--ds-primary);
+}
+
+/* The changelog page renders CHANGELOG.md, whose H1 repeats the page title. */
+.changelog > h1:first-child {
+  display: none;
+}
+
+/* ---------- Homepage (src/content/docs/index.mdx) ---------- */
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -2px;
+}
+
+.hero .tagline {
+  color: var(--ds-steel);
+  font-weight: 500;
+}
+
+.hero .sl-link-button {
+  border-radius: var(--ds-radius-full);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hero .sl-link-button.primary {
+  background: var(--ds-primary);
+  border-color: var(--ds-primary);
+  color: var(--ds-on-primary);
+}
+
+.home-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-steel);
+}
+
+.home-badge {
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-coral);
+  color: var(--ds-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.home-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 16px;
+  margin-top: 2rem;
+}
+
+.home-product {
+  display: flex;
+  flex-direction: column;
+  min-height: 340px;
+  padding: 32px;
+  border-radius: var(--ds-radius-hero);
+  color: var(--ds-on-primary);
+  text-decoration: none;
+  transition: transform 200ms ease;
+}
+
+.home-product:hover {
+  transform: translateY(-4px);
+}
+
+.home-product.coral {
+  background:
+    radial-gradient(circle at 85% 110%, rgba(255, 196, 120, 0.85), transparent 55%),
+    radial-gradient(circle at 0% 0%, rgba(214, 40, 40, 0.55), transparent 60%), var(--ds-coral);
+}
+
+.home-product.blue {
+  background:
+    radial-gradient(circle at 90% 105%, rgba(61, 174, 255, 0.95), transparent 55%),
+    radial-gradient(circle at 0% 0%, rgba(23, 67, 125, 0.6), transparent 60%), var(--ds-blue);
+}
+
+.home-product.magenta {
+  background:
+    radial-gradient(circle at 90% 110%, rgba(168, 85, 247, 0.9), transparent 58%),
+    radial-gradient(circle at 0% 0%, rgba(255, 140, 200, 0.6), transparent 55%), var(--ds-magenta);
+}
+
+.home-product.dark {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.55), transparent 50%),
+    radial-gradient(circle at 70% 120%, rgba(20, 86, 240, 0.55), transparent 55%), var(--ds-primary);
+}
+
+.home-eyebrow {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-full);
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.home-product-title {
+  margin-top: 24px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+
+.home-tagline {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.home-mark {
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin-top: 4rem;
+  border-top: 1px solid var(--ds-hairline);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+
+.home-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 32px 24px;
+}
+
+.home-stat-value {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  color: var(--ds-primary);
+}
+
+.home-stat-label {
+  font-size: 14px;
+  color: var(--ds-steel);
+}
+
+.home-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 4rem;
+  padding: 56px;
+  border-radius: var(--ds-radius-hero);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 196, 120, 0.7), transparent 50%), var(--ds-coral);
+  color: var(--ds-on-primary);
+}
+
+.home-promo-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.home-promo-text {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.home-promo-button {
+  padding: 11px 24px;
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-canvas);
+  color: var(--ds-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-promo-button:hover {
+  background: var(--ds-surface);
+}
+
+@media (max-width: 50rem) {
+  .home-promo {
+    padding: 40px 28px;
+  }
+
+  .home-promo-title {
+    font-size: 30px;
+  }
+}

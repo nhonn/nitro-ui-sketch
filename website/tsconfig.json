@@ -1,10 +1,5 @@
 {
-  "extends": "@docusaurus/tsconfig",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "strict": true,
-    "types": ["@docusaurus/module-type-aliases", "@docusaurus/theme-classic"]
-  },
-  "include": ["src", "docusaurus.config.ts", "sidebars.ts"],
-  "exclude": [".docusaurus", "build", "node_modules"]
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "node_modules"]
 }
