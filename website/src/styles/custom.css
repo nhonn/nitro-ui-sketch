@@ -256,11 +256,6 @@ header a[rel='me']:hover {
   border-color: var(--ds-primary);
 }
 
-/* The changelog page renders CHANGELOG.md, whose H1 repeats the page title. */
-.changelog > h1:first-child {
-  display: none;
-}
-
 /* ---------- Homepage (src/content/docs/index.mdx) ---------- */
 
 .hero h1 {

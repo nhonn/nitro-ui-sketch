@@ -3,10 +3,8 @@ title: Changelog
 description: Release notes.
 ---
 
-{/* Renders the package's CHANGELOG.md so the page never drifts. Its own H1 is hidden in custom.css. */}
+{/* Renders the package's CHANGELOG.md so the page never drifts. Its own H1 is dropped by a remark plugin in astro.config.mjs. */}
 
 import { Content as Changelog } from '../../../../../../packages/nitro-ui-sketch/CHANGELOG.md'
 
-<div class="changelog">
-  <Changelog />
-</div>
+<Changelog />

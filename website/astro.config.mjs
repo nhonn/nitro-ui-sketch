@@ -1,4 +1,5 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri'
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import starlightLinksValidator from 'starlight-links-validator'
@@ -6,11 +7,26 @@ import starlightLinksValidator from 'starlight-links-validator'
 const repo = 'https://github.com/nhonn/nitro-ui-sketch'
 const npm = 'https://www.npmjs.com/package/nitro-ui-sketch'
 
+/**
+ * The changelog page imports the package's CHANGELOG.md, whose H1 repeats the
+ * Starlight page title: drop that heading from the rendered markdown.
+ * @type {NonNullable<import('@astrojs/markdown-satteri').SatteriProcessorOptions['mdastPlugins']>[number]}
+ */
+const dropChangelogTitle = {
+  name: 'drop-changelog-title',
+  before(root, ctx) {
+    if (!ctx.fileURL?.pathname.endsWith('/CHANGELOG.md')) return
+    const title = root.children.find((node) => node.type === 'heading' && node.depth === 1)
+    if (title) ctx.removeNode(title)
+  },
+}
+
 export default defineConfig({
   site: 'https://nitro-ui-sketch.otterspark.xyz',
-  // Same URLs as the old site: /docs/page is served from docs/page.html.
+  // Clean URLs as on the old site (/docs/page): pages are emitted as
+  // docs/page/index.html and served without a trailing slash (wrangler.jsonc).
   trailingSlash: 'never',
-  build: { format: 'file' },
+  markdown: { processor: satteri({ mdastPlugins: [dropChangelogTitle] }) },
   integrations: [
     starlight({
       title: 'nitro-ui-sketch',
