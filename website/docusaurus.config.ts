@@ -67,9 +67,9 @@ const config: Config = {
     },
     // Black promo banner above the nav. Links are root-relative: include baseUrl if it is not '/'.
     announcementBar: {
-      id: 'release-0-1-0',
+      id: 'release-0-2-0',
       content:
-        'nitro-ui-sketch 0.1.0 is out. <a href="/docs/resources/changelog">Read the changelog</a>',
+        'nitro-ui-sketch 0.2.0 is out. <a href="/docs/resources/changelog">Read the changelog</a>',
       isCloseable: true,
     },
     navbar: {

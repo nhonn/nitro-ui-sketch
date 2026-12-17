@@ -77,7 +77,7 @@ export function Notes() {
 
 | Requirement         | Version                                               |
 | ------------------- | ----------------------------------------------------- |
-| `nitro-ui-renderer` | 0.3.0 or later                                        |
+| `nitro-ui-renderer` | 0.6.1 or later                                        |
 | `react`             | 19.2.0 or later                                       |
 | `nitro-core`        | `1.0.0-alpha.nightly.137.gd4793c40b8b8`, exactly      |
 | iOS                 | 16 or later; Liquid Glass needs iOS 26                |

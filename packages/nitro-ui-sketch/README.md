@@ -13,7 +13,7 @@ The NitroUI CLI finds the package through its `nitro.json`, generates its bindin
 
 The prebuilt tgfx libraries ship inside the package (`vendor/tgfx`), so the install is about 260 MB. Most of that never reaches the app. The iOS simulator slice only goes into simulator builds. Android loads one ABI per device, and an App Bundle delivers only that one. The linker also keeps only the tgfx code the canvas calls. In a debug `arm64-v8a` build of the example, tgfx and the ink engine add about 2 MB of native code.
 
-The package depends on `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8` exactly, the version NitroUI 0.3.0 pins. The NitroUI CLI requires every module to resolve the same `nitro-core` as the SDK, so an app on a NitroUI release that pins another version must override `nitro-core` and `nitrogen` in its `package.json` to match this one.
+The package depends on `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8` exactly, the version NitroUI 0.6.1 pins. The NitroUI CLI requires every module to resolve the same `nitro-core` as the SDK, so an app on a NitroUI release that pins another version must override `nitro-core` and `nitrogen` in its `package.json` to match this one.
 
 ## Usage
 
@@ -115,7 +115,7 @@ The parts are exported for custom layouts: `InstrumentButton`, `RulerButton`, `C
 
 ## Known issues
 
-- With NitroUI 0.3.0, the `ToolPicker` bar doesn't scroll when its items are wider than the bar. The bar is a row `ScrollView`: the default Starlight layout caps its content at the bar's width on both platforms ([margelo/nitro-ui#1215](https://github.com/margelo/nitro-ui/pull/1215)), and on Android `ScrollView` only scrolls vertically ([margelo/nitro-ui#1011](https://github.com/margelo/nitro-ui/pull/1011)). Until both fixes ship, keep the bar narrower than the screen with `items` or `density="compact"`.
+- With NitroUI 0.6.1, the `ToolPicker` bar doesn't scroll when its items are wider than the bar. The bar is a row `ScrollView`, and the default Starlight layout caps its content at the bar's width on both platforms ([margelo/nitro-ui#1215](https://github.com/margelo/nitro-ui/pull/1215)). Until that fix ships, keep the bar narrower than the screen with `items` or `density="compact"`.
 
 ## API
 

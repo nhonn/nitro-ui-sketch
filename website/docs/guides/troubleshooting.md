@@ -13,12 +13,9 @@ description: Known issues and common errors.
 
 ## The tool picker bar doesn't scroll
 
-With NitroUI 0.3.0, the `ToolPicker` bar doesn't scroll when its items are wider than the bar. The bar is a row `ScrollView`:
+With NitroUI 0.6.1, the `ToolPicker` bar doesn't scroll when its items are wider than the bar. The bar is a row `ScrollView`, and the default Starlight layout caps its content at the bar's width on both platforms ([margelo/nitro-ui#1215](https://github.com/margelo/nitro-ui/pull/1215)).
 
-- The default Starlight layout caps its content at the bar's width on both platforms ([margelo/nitro-ui#1215](https://github.com/margelo/nitro-ui/pull/1215)).
-- On Android, `ScrollView` only scrolls vertically ([margelo/nitro-ui#1011](https://github.com/margelo/nitro-ui/pull/1011)).
-
-Until both fixes ship, keep the bar narrower than the screen with `items` or `density="compact"`.
+Until that fix ships, keep the bar narrower than the screen with `items` or `density="compact"`. Android `ScrollView` scrolls sideways since NitroUI 0.4.0 ([margelo/nitro-ui#1011](https://github.com/margelo/nitro-ui/pull/1011)).
 
 ## Calls on a controller throw after unmount
 

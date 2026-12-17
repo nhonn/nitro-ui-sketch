@@ -113,6 +113,6 @@ const picker = useRef<ToolPickerHandle | null>(null)
 
 The picker's parts are exported: `InstrumentButton`, `RulerButton`, `ColorPalette`, `ColorPicker`, `StrokeWidthPicker`, `EraserModePicker`, `ToolPickerButton` and `UndoRedoControls`, each taking the same `theme`. See [Tool picker parts](../api/tool-picker-parts.md).
 
-:::warning Bar scrolling with NitroUI 0.3.0
-With NitroUI 0.3.0, the bar doesn't scroll when its items are wider than the bar. See [Troubleshooting](troubleshooting.md#the-tool-picker-bar-doesnt-scroll).
+:::warning Bar scrolling with NitroUI 0.6.1
+With NitroUI 0.6.1, the bar doesn't scroll when its items are wider than the bar. See [Troubleshooting](troubleshooting.md#the-tool-picker-bar-doesnt-scroll).
 :::

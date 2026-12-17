@@ -71,8 +71,8 @@ function Hero() {
   return (
     <header className={styles.hero}>
       <div className={styles.heroMeta}>
-        <span className={styles.badgeNew}>v0.1.0</span>
-        <span>iOS and Android · NitroUI 0.3</span>
+        <span className={styles.badgeNew}>v0.2.0</span>
+        <span>iOS and Android · NitroUI 0.6</span>
       </div>
       {/* 80px display, -2px tracking: keep it to two short lines. */}
       <h1 className={styles.heroTitle}>

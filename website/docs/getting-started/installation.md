@@ -22,12 +22,12 @@ The NitroUI CLI only looks at the app's own `dependencies`. If `nitro-ui-sketch`
 
 | Package             | Version    |
 | ------------------- | ---------- |
-| `nitro-ui-renderer` | `>=0.3.0`  |
+| `nitro-ui-renderer` | `>=0.6.1`  |
 | `react`             | `>=19.2.0` |
 
 ## Pinning nitro-core
 
-The package depends on `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8` exactly, the version NitroUI 0.3.0 pins. The NitroUI CLI requires every module to resolve the same `nitro-core` as the SDK.
+The package depends on `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8` exactly, the version NitroUI 0.6.1 pins. The NitroUI CLI requires every module to resolve the same `nitro-core` as the SDK.
 
 If your app is on a NitroUI release that pins another version, override `nitro-core` and `nitrogen` in the app's `package.json` to match this package:
 

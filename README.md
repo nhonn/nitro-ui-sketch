@@ -9,7 +9,7 @@ PencilKit-style ink canvas for [NitroUI](https://nitro-ui.com) apps on iOS and A
 bun add nitro-ui-sketch
 ```
 
-Requires `nitro-ui-renderer` 0.3.0 or later. Docs: [nitro-ui-sketch.otterspark.xyz](https://nitro-ui-sketch.otterspark.xyz). Setup and API: [package README](packages/nitro-ui-sketch/README.md).
+Requires `nitro-ui-renderer` 0.6.1 or later. Docs: [nitro-ui-sketch.otterspark.xyz](https://nitro-ui-sketch.otterspark.xyz). Setup and API: [package README](packages/nitro-ui-sketch/README.md).
 
 | Path                                                   | Contents                                                                                                                                                                                                                          |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
