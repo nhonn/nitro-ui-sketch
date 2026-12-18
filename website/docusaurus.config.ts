@@ -42,6 +42,29 @@ const config: Config = {
     locales: ['en'],
   },
 
+  // Structured data so search engines and AI crawlers identify the library.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: { type: 'application/ld+json' },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        name: 'nitro-ui-sketch',
+        description:
+          'PencilKit-style ink canvas and drawing component for NitroUI apps on iOS and Android: pressure- and tilt-sensitive pens, erasers, lasso selection, ruler, zoom, undo, and PNG, JPEG, SVG and PDF export.',
+        url: 'https://nitro-ui-sketch.otterspark.xyz',
+        codeRepository: repo,
+        programmingLanguage: ['TypeScript', 'C++', 'Swift', 'Kotlin'],
+        runtimePlatform: ['iOS', 'Android'],
+        license: 'https://opensource.org/licenses/MIT',
+        author: { '@type': 'Person', name: 'Noah Nguyen' },
+        keywords:
+          'PencilKit alternative, Android PencilKit, drawing canvas, sketch, ink, handwriting, Apple Pencil, stylus, NitroUI, Nitro Modules',
+      }),
+    },
+  ],
+
   presets: [
     [
       'classic',
@@ -58,7 +81,27 @@ const config: Config = {
     ],
   ],
 
+  plugins: [
+    [
+      'docusaurus-plugin-llms',
+      {
+        // Writes build/llms.txt and build/llms-full.txt (llmstxt.org) for AI assistants.
+        title: 'nitro-ui-sketch',
+        description:
+          'PencilKit-style ink canvas for NitroUI apps on iOS and Android: inks, erasers, lasso selection, ruler, zoom, undo, tool picker, and PNG/JPEG/SVG/PDF export.',
+      },
+    ],
+  ],
+
   themeConfig: {
+    image: 'img/social-card.png',
+    metadata: [
+      {
+        name: 'keywords',
+        content:
+          'nitro-ui-sketch, PencilKit, PencilKit Android, drawing canvas, sketch canvas, ink, handwriting, Apple Pencil, stylus, NitroUI, Nitro Modules, iOS, Android',
+      },
+    ],
     // The MiniMax design has no dark palette; enable the switch only after adding dark tokens.
     colorMode: {
       defaultMode: 'light',
