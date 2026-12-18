@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-sketch",
-  "version": "0.2.0",
+  "version": "0.2.1-beta.1",
   "description": "PencilKit-style ink canvas for NitroUI: pressure-sensitive pens, erasers, lasso, zoom, undo and export on iOS and Android.",
   "type": "module",
   "module": "./src/index.ts",

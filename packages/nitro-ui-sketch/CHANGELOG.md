@@ -4,6 +4,18 @@ All notable changes to `nitro-ui-sketch` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1-beta.1] - 2026-12-18
+
+Prerelease to test publishing from CI. The package code is the same as 0.2.0.
+
+### Added
+
+- Releases publish to npm from CI with provenance; prereleases go to the `next` dist-tag.
+
+### Changed
+
+- The package homepage is now the documentation site, https://nitro-ui-sketch.otterspark.xyz.
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed
@@ -24,6 +36,7 @@ First release.
 - Ruler, as in PencilKit: `SketchCanvas` `rulerActive` and `CanvasController.rulerActive` show a straightedge that ink strokes follow when started on or near an edge. Drag it with one finger, turn it with two; it rests on multiples of 45° and shows its angle. `ToolPicker` toggles it with its `'ruler'` item (`rulerActive`, `onRulerActiveChange`), drawn by the exported `RulerButton`.
 - `SketchCanvas` `onTouchDown` and `CanvasController.addOnTouchDownListener`, called when the canvas is first touched; `ToolPicker`'s `ref` (`ToolPickerHandle.dismissOptions()`) closes its options card, so a canvas touch can dismiss it as in PencilKit.
 
-[Unreleased]: https://github.com/nhonn/nitro-ui-sketch/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/nhonn/nitro-ui-sketch/compare/v0.2.1-beta.1...HEAD
+[0.2.1-beta.1]: https://github.com/nhonn/nitro-ui-sketch/compare/v0.2.0...v0.2.1-beta.1
 [0.2.0]: https://github.com/nhonn/nitro-ui-sketch/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/nhonn/nitro-ui-sketch/releases/tag/v0.1.0
