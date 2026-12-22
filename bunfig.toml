@@ -2,3 +2,17 @@
 printWidth = 100
 semi = false
 singleQuote = true
+
+[lint]
+flavor = "oxlint"
+maxWarnings = 0
+plugins = ["typescript", "unicorn", "oxc", "import", "react"]
+ignorePatterns = ["**/nitrogen/generated/**", "**/.nitro/**", "**/.build/**"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+
+[lint.rules]
+"no-unused-vars" = "off"
+"react/react-in-jsx-scope" = "off"
